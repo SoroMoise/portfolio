@@ -59,6 +59,7 @@ export default async function ProjectPage({
 
   const next = nextProject(slug);
   const website = project.links.website?.[locale];
+  const webPages = project.links.webPages?.[locale];
 
   const detail = [
     { label: dict.work.detail.year, value: String(project.year) },
@@ -260,6 +261,28 @@ export default async function ProjectPage({
               ))}
             </ul>
           </div>
+
+          {webPages && webPages.length > 0 && (
+            <div className="mt-16 grid gap-10 lg:grid-cols-[14rem_minmax(0,1fr)] lg:gap-16">
+              <h3 className="font-display text-heading text-fg">{dict.work.detail.webPages}</h3>
+              <ul className="grid gap-x-12 sm:grid-cols-2">
+                {webPages.map((page) => (
+                  <li key={page.url} className="border-b border-line py-4">
+                    <a
+                      href={page.url}
+                      className="group flex items-start gap-3 text-sm text-fg-muted transition-colors hover:text-accent"
+                    >
+                      <ArrowRight
+                        className="mt-0.5 size-4 shrink-0 text-accent transition-transform duration-200 group-hover:translate-x-0.5"
+                        aria-hidden="true"
+                      />
+                      {page.label}
+                    </a>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          )}
         </Container>
       </Section>
 

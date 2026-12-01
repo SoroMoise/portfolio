@@ -133,6 +133,7 @@ export const en: Dictionary = {
       build: "What I built",
       outcome: "The result",
       features: "Features",
+      webPages: "On the website",
       stack: "Technologies",
       year: "Year",
       platforms: "Platforms",
