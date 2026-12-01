@@ -132,6 +132,7 @@ export const fr = {
       build: "Ce que j'ai construit",
       outcome: "Le résultat",
       features: "Fonctionnalités",
+      webPages: "Sur le site web",
       stack: "Technologies",
       year: "Année",
       platforms: "Plateformes",

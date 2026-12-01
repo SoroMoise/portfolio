@@ -4,6 +4,7 @@ export type ProjectLinks = {
   googlePlay?: string;
   github?: string;
   website?: Localized<string>;
+  webPages?: Localized<Array<{ label: string; url: string }>>;
 };
 
 export type ProjectStatus = "live" | "testing";
@@ -245,6 +246,28 @@ export const projects: Project[] = [
       googlePlay:
         "https://play.google.com/store/apps/details?id=com.codeurdivoire.allcurencyconverter",
       website: site("https://all-currency-converter.codeurdivoire.com", { fr: "/fr", en: "/" }),
+      webPages: {
+        fr: [
+          {
+            label: "Convertir des euros en francs CFA (EUR en XOF)",
+            url: "https://all-currency-converter.codeurdivoire.com/fr/convertir/eur-en-xof",
+          },
+          {
+            label: "Convertir des dollars en nairas (USD en NGN)",
+            url: "https://all-currency-converter.codeurdivoire.com/fr/convertir/usd-en-ngn",
+          },
+        ],
+        en: [
+          {
+            label: "Convert euros to CFA francs (EUR to XOF)",
+            url: "https://all-currency-converter.codeurdivoire.com/convert/eur-to-xof",
+          },
+          {
+            label: "Convert US dollars to naira (USD to NGN)",
+            url: "https://all-currency-converter.codeurdivoire.com/convert/usd-to-ngn",
+          },
+        ],
+      },
     },
     ...media("currency-converter-offline", 6),
     metrics: [
