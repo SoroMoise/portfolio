@@ -50,15 +50,15 @@ export const profile = {
       id: "en",
       name: { fr: "Anglais", en: "English" } satisfies Localized<string>,
       level: {
-        fr: "Intermédiaire (B1)",
-        en: "Intermediate (B1)",
+        fr: "Intermédiaire (B2)",
+        en: "Upper-intermediate (B2)",
       } satisfies Localized<string>,
     },
   ],
   resume: {
     href: {
       fr: "/cv/soro-moise-cv-fr.pdf",
-      en: "/cv/soro-moise-cv-fr.pdf",
+      en: "/cv/soro-moise-cv-en.pdf",
     } satisfies Localized<string>,
     fileName: {
       fr: "SORO-Colotcholoman-Moise-CV.pdf",
@@ -66,7 +66,7 @@ export const profile = {
     } satisfies Localized<string>,
   },
   portrait: {
-    src: "/moise-soro.jpeg",
+    src: "/moise-soro.webp",
     available: true,
   },
   availability: {
