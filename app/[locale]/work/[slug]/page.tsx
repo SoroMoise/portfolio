@@ -8,6 +8,8 @@ import { href, projectHref } from "@/lib/i18n/routes";
 import { breadcrumbJsonLd, pageMetadata, softwareAppJsonLd } from "@/lib/seo";
 import { SITE_URL, profile } from "@/lib/content/site";
 import { getProject, nextProject, projects } from "@/lib/content/projects";
+import { postsAboutProject } from "@/lib/content/blog";
+import { PostCard } from "@/components/blog/post-card";
 import { JsonLd } from "@/components/ui/json-ld";
 import { Container, Section } from "@/components/ui/layout";
 import { ExternalButtonLink, type ButtonVariant } from "@/components/ui/button";
@@ -60,6 +62,7 @@ export default async function ProjectPage({
   const next = nextProject(slug);
   const website = project.links.website?.[locale];
   const webPages = project.links.webPages?.[locale];
+  const relatedPosts = postsAboutProject(project.slug);
 
   const detail = [
     { label: dict.work.detail.year, value: String(project.year) },
@@ -278,6 +281,19 @@ export default async function ProjectPage({
                       />
                       {page.label}
                     </a>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          )}
+
+          {relatedPosts.length > 0 && (
+            <div className="mt-16 grid gap-10 lg:grid-cols-[14rem_minmax(0,1fr)] lg:gap-16">
+              <h3 className="font-display text-heading text-fg">{dict.work.detail.relatedPosts}</h3>
+              <ul className="grid gap-6 sm:grid-cols-2">
+                {relatedPosts.map((post) => (
+                  <li key={post.id}>
+                    <PostCard post={post} locale={locale} dict={dict} layout="card" headingLevel={3} />
                   </li>
                 ))}
               </ul>

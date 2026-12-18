@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { cn } from "@/lib/utils";
 import { ArrowRight } from "lucide-react";
 import type { Locale } from "@/lib/i18n/config";
 import type { Dictionary } from "@/lib/i18n";
@@ -7,6 +8,8 @@ import { featuredProjects } from "@/lib/content/projects";
 import { principles, stack, techLabel } from "@/lib/content/stack";
 import { roles } from "@/lib/content/experience";
 import { profile } from "@/lib/content/site";
+import { sortedPosts } from "@/lib/content/blog";
+import { PostCard } from "@/components/blog/post-card";
 import { Container, Eyebrow, Hairline, Section, SectionHeader } from "@/components/ui/layout";
 import { ButtonLink } from "@/components/ui/button";
 import { Reveal } from "@/components/ui/reveal";
@@ -171,6 +174,44 @@ export function ExperienceTeaser({
             </ul>
           </Reveal>
         </div>
+      </Container>
+    </Section>
+  );
+}
+
+/** The three newest posts; renders nothing until the blog has one. */
+export function LatestPosts({ locale, dict }: { locale: Locale; dict: Dictionary }) {
+  const latest = sortedPosts.slice(0, 3);
+  if (latest.length === 0) return null;
+
+  return (
+    <Section bordered labelledBy="latest-posts">
+      <Container width="wide">
+        <SectionHeader
+          id="latest-posts"
+          eyebrow={dict.home.blogTeaser.eyebrow}
+          title={dict.home.blogTeaser.title}
+          lead={dict.home.blogTeaser.lead}
+          action={
+            <ButtonLink href={href(locale, "blog")} variant="outline" size="sm">
+              {dict.home.blogTeaser.cta}
+              <ArrowRight
+                className="size-4 transition-transform duration-200 group-hover:translate-x-0.5"
+                aria-hidden="true"
+              />
+            </ButtonLink>
+          }
+        />
+
+        <ul className={cn("mt-14 grid gap-6 md:grid-cols-2", latest.length >= 3 && "lg:grid-cols-3")}>
+          {latest.map((post) => (
+            <li key={post.id}>
+              <Reveal className="h-full">
+                <PostCard post={post} locale={locale} dict={dict} layout="card" />
+              </Reveal>
+            </li>
+          ))}
+        </ul>
       </Container>
     </Section>
   );

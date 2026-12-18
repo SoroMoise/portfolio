@@ -33,22 +33,25 @@ app/
   globals.css                 design tokens, base layer, custom utilities
   not-found.tsx               root 404, renders its own document
   robots.ts  sitemap.ts  manifest.ts     must stay at the app root
+  llms.txt/route.ts           /llms.txt, a Markdown map of the site for answer engines
   [locale]/
     layout.tsx                <html lang>, fonts, providers, header, footer
     page.tsx                  home
     about/  stack/  work/  work/[slug]/  experience/  contact/
+    blog/  blog/[slug]/  blog/rss.xml/   list, posts, one RSS feed per locale
     page-not-found/page.tsx   localized 404 the Worker serves for unknown paths
     not-found.tsx  error.tsx  opengraph-image.tsx
 worker/index.ts               Cloudflare Worker: /api/contact, locale redirect, 404s
 wrangler.jsonc                Worker, static assets, Email Sending binding
 lib/
   i18n/       config, routes, fr + en dictionaries
-  content/    site, projects, experience, stack: the single source of truth
+  content/    site, projects, experience, stack, blog: the single source of truth
   seo.ts      metadata, hreflang, JSON-LD builders
 components/
   ui/         primitives (layout, button, badge, reveal, artwork, icons)
   layout/     header, footer, theme toggle, locale switcher
   sections/   hero, home sections, project card, contact form
+  blog/       post card, post meta (byline, date, reading time), post body renderer
 ```
 
 ### Notes on a few decisions
@@ -61,8 +64,9 @@ that looks like an unsupported language tag, so `/de/work` lands on `/fr/work`
 instead of `/fr/de/work`.
 
 **Every route is static.** `generateStaticParams` on the locale segment plus
-`dynamicParams = false` prerenders all 35 routes, including one OG image per
-locale and one detail page per project per locale. Nothing reads a dynamic API,
+`dynamicParams = false` prerenders all 47 routes, including one OG image per
+locale, one detail page per project and per blog post per locale, the two RSS
+feeds and `/llms.txt`. Nothing reads a dynamic API,
 so nothing silently opts out of prerendering.
 
 **Content lives in `lib/content/`.** Copy is `Localized<T>` (`{ fr, en }`),
@@ -142,6 +146,7 @@ and no configuration, and it keeps working when mail delivery is broken.
 | Projects and case studies     | `lib/content/projects.ts`                   |
 | Roles and education           | `lib/content/experience.ts`                 |
 | Technologies and principles   | `lib/content/stack.ts`                      |
+| Blog posts                    | `lib/content/blog.ts` + `lib/content/blog-slugs.ts` |
 | Any UI string                 | `lib/i18n/dictionaries/{fr,en}.ts`          |
 | Colours, type scale, spacing  | the token blocks at the top of `app/globals.css` |
 
@@ -156,8 +161,8 @@ the French pages show the French captions). `media(slug, count)` in
 `lib/content/projects.ts` builds the paths. The cards stage the first three of
 the visitor's language on a backdrop drawn in the site's own palette
 (`project-stage` in `app/globals.css`); the case study shows the whole set.
-Tarifo has no public listing yet, so its six images are composed from the app's
-design screens in its own repository.
+Tarifo's six images are composed from the app's design screens in its own
+repository rather than taken from its store listing.
 
 **Linking an app's own landing page.** Set `links.website` on that project in
 `lib/content/projects.ts`. One line, nothing else. The secondary button on the
@@ -171,6 +176,32 @@ It is localized (`{ fr, en }`) because each app site serves French under `/fr`.
 show an "In closed testing" badge instead, and the home page and the hero count
 only `live` projects. Flip it to `"live"` and add the store link on release.
 
+**Writing a blog post.** Add the post's slug for each language to
+`lib/content/blog-slugs.ts`, then the post itself to `sources` in
+`lib/content/blog.ts`: title, description (the excerpt and meta description),
+`keyPoints`, `body`, and optionally `faq`, `project` and `updated`. The body is
+a list of typed blocks (`p`, `h2` with an anchor `id`, `h3`, `list`, `quote`,
+`code`); inline text understands `` `code` `` and `[label](/fr/...)` links,
+nothing more, so no Markdown parser ships. Everything else follows from that
+entry: the list, the page, hreflang between the two slugs, the language
+switcher, the sitemap, both RSS feeds, `/llms.txt`, the home page's "Latest
+posts" and, with `project` set, a "On the blog" card on that case study.
+
+The slugs live apart from the posts because the language switcher, a client
+component, needs them: importing `blog.ts` there would ship every article in
+the client bundle.
+
+What each post carries for search and answer engines (GEO):
+
+- `keyPoints`, shown in a box above the body. Write each one as a sentence that
+  stands alone, so it can be quoted without its paragraph.
+- `faq`, rendered as visible questions and answers and emitted as `FAQPage`.
+- A table of contents from the `h2` blocks (from three sections up), a byline
+  and an author box linking to the About page with `rel="author"`.
+- `BlogPosting` JSON-LD with the full author, the app the post is `about`, the
+  word count, reading time and the other language's version; `Blog` JSON-LD on
+  the list; `og:type` `article` with its dates and tags.
+
 **Adding a language.** Add the code to `lib/i18n/config.ts`, create the
 dictionary next to `fr.ts` and type it as `Dictionary`, then add the language's
 strings to every `Localized<T>` in `lib/content/`. TypeScript will list them.
@@ -181,11 +212,12 @@ strings to every `Localized<T>` in `lib/content/`. TypeScript will list them.
 
 Verified on the current build:
 
-- `next build`: 35/35 routes prerendered static
+- `next build`: 47/47 routes prerendered static
 - `eslint` and `tsc --noEmit`: clean
 - `axe-core`: zero violations across 10 pages × light and dark
-- Canonical, hreflang (incl. `x-default`), per-locale OG images, JSON-LD
-  (`Person`, `WebSite`, `BreadcrumbList`, `SoftwareApplication`)
+- Canonical, hreflang (incl. `x-default`, and per-language slugs for blog
+  posts), per-locale OG images, JSON-LD (`Person`, `WebSite`, `BreadcrumbList`,
+  `SoftwareApplication`, `Blog`, `BlogPosting`, `FAQPage`), RSS, `/llms.txt`
 - Security headers: `X-Content-Type-Options`, `X-Frame-Options`,
   `Referrer-Policy`, `Permissions-Policy`, `Strict-Transport-Security`
 - Home page: ~26 KB gzipped HTML; no dictionary text in any client chunk

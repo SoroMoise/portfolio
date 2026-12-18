@@ -69,21 +69,21 @@ export function Header({
           <Link
             href={href(locale, "home")}
             aria-label={nav.brandAria}
-            className="group flex items-baseline gap-2"
+            className="group flex shrink-0 items-baseline gap-2 whitespace-nowrap"
           >
             <span className="font-display text-xl leading-none text-fg">
               {profile.shortName}
             </span>
             <span
               aria-hidden="true"
-              className="hidden font-mono text-micro uppercase text-fg-subtle transition-colors group-hover:text-accent sm:inline"
+              className="hidden font-mono text-micro uppercase text-fg-subtle transition-colors group-hover:text-accent sm:inline md:hidden lg:inline"
             >
               {profile.brand}
             </span>
           </Link>
 
           <nav aria-label={nav.primaryNavLabel} className="hidden md:block">
-            <ul className="flex items-center gap-1">
+            <ul className="flex items-center lg:gap-1">
               {items.map((item) => {
                 const active = isActive(item.href);
                 return (
@@ -92,7 +92,7 @@ export function Header({
                       href={item.href}
                       aria-current={active ? "page" : undefined}
                       className={cn(
-                        "relative rounded-md px-3 py-2 text-sm transition-colors",
+                        "relative whitespace-nowrap rounded-md px-2.5 py-2 text-sm transition-colors lg:px-3",
                         active ? "text-fg" : "text-fg-muted hover:text-fg",
                       )}
                     >
@@ -100,7 +100,7 @@ export function Header({
                       <span
                         aria-hidden="true"
                         className={cn(
-                          "absolute inset-x-3 -bottom-px h-px origin-left bg-accent transition-transform duration-300",
+                          "absolute inset-x-2.5 -bottom-px h-px origin-left bg-accent transition-transform duration-300 lg:inset-x-3",
                           active ? "scale-x-100" : "scale-x-0",
                         )}
                       />

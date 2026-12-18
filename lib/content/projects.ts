@@ -510,8 +510,8 @@ export const projects: Project[] = [
       en: "The estimate made on site, the invoice when the customer says yes.",
     },
     summary: {
-      fr: "Tarifo permet à un artisan ou à un indépendant de faire un devis professionnel en deux minutes sur son téléphone, de l'envoyer en PDF ou de l'imprimer, puis de le transformer en facture quand le client accepte. Clients et tarifs enregistrés, suivi des impayés et des retards, sans compte et sans connexion. L'application est en test fermé sur Google Play.",
-      en: "Tarifo lets a tradesperson or freelancer build a professional estimate in two minutes on their phone, send it as a PDF or print it, then turn it into an invoice when the customer accepts. Saved customers and prices, unpaid and overdue tracking, no account and no connection needed. The app is in closed testing on Google Play.",
+      fr: "Tarifo permet à un artisan ou à un indépendant de faire un devis professionnel en deux minutes sur son téléphone, de l'envoyer en PDF ou de l'imprimer, puis de le transformer en facture quand le client accepte. Clients et tarifs enregistrés, suivi des impayés et des retards, sans compte et sans connexion. Disponible sur Google Play en 20 langues et 53 devises.",
+      en: "Tarifo lets a tradesperson or freelancer build a professional estimate in two minutes on their phone, send it as a PDF or print it, then turn it into an invoice when the customer accepts. Saved customers and prices, unpaid and overdue tracking, no account and no connection needed. Available on Google Play in 20 languages and 53 currencies.",
     },
     problem: {
       fr: "Les applications de facturation grand public sont pensées pour la facture, plafonnent le nombre de documents et augmentent leurs prix. Le plombier ou l'électricien qui chiffre un chantier chez son client a d'abord besoin d'un devis, vite, et souvent sans réseau.",
@@ -522,8 +522,8 @@ export const projects: Project[] = [
       en: "An offline React Native app: a document editor with lines, quantities, units, tax and discount, automatic numbering, a paper-like preview and a PDF generated on the device in A4 or US Letter. An accepted estimate becomes an invoice in one tap.",
     },
     outcome: {
-      fr: "Un devis envoyé avant de quitter le chantier, des documents illimités dans la version gratuite, et une version Pro qui met la marque de l'artisan sur chaque document. En test fermé avant sa sortie publique.",
-      en: "An estimate sent before leaving the job, unlimited documents on the free tier, and a Pro tier that puts the tradesperson's own brand on every document. In closed testing ahead of its public release.",
+      fr: "Un devis envoyé avant de quitter le chantier, des documents illimités dans la version gratuite, et une version Pro qui met la marque de l'artisan sur chaque document. Publiée sur Google Play après une phase de test fermé.",
+      en: "An estimate sent before leaving the job, unlimited documents on the free tier, and a Pro tier that puts the tradesperson's own brand on every document. Released on Google Play after a closed testing phase.",
     },
     features: {
       fr: [
@@ -533,6 +533,7 @@ export const projects: Project[] = [
         "Devis accepté transformé en facture en un geste",
         "Montants en attente, impayés et en retard visibles d'un coup d'œil",
         "Clients et tarifs enregistrés, réutilisés d'un document à l'autre",
+        "20 langues, dont l'arabe de droite à gauche, et 53 devises",
       ],
       en: [
         "Unlimited estimates and invoices, no account",
@@ -541,15 +542,57 @@ export const projects: Project[] = [
         "An accepted estimate turned into an invoice in one tap",
         "Pending, unpaid and overdue totals at a glance",
         "Saved customers and prices, reused across documents",
+        "20 languages, right-to-left Arabic included, and 53 currencies",
       ],
     },
     stack: ["React Native", "Expo", "TypeScript", "On-device PDF"],
     platforms: ["android"],
     year: 2026,
-    status: "testing",
+    status: "live",
     featured: false,
     sourceAvailable: false,
-    links: {},
+    links: {
+      googlePlay: "https://play.google.com/store/apps/details?id=com.codeurdivoire.tarifo",
+      website: site("https://tarifo.codeurdivoire.com", { fr: "/fr", en: "/" }),
+      webPages: {
+        fr: [
+          {
+            label: "Comment faire un devis, étape par étape",
+            url: "https://tarifo.codeurdivoire.com/fr/guides/comment-faire-un-devis",
+          },
+          {
+            label: "Calculer le prix d'un devis",
+            url: "https://tarifo.codeurdivoire.com/fr/guides/calculer-le-prix-d-un-devis",
+          },
+          {
+            label: "Devis ou facture : quelle différence",
+            url: "https://tarifo.codeurdivoire.com/fr/guides/devis-ou-facture",
+          },
+          {
+            label: "Relancer un devis ou une facture impayée",
+            url: "https://tarifo.codeurdivoire.com/fr/guides/relancer-un-devis-ou-une-facture",
+          },
+        ],
+        en: [
+          {
+            label: "How to write an estimate, step by step",
+            url: "https://tarifo.codeurdivoire.com/guides/how-to-write-an-estimate",
+          },
+          {
+            label: "How to price a job",
+            url: "https://tarifo.codeurdivoire.com/guides/how-to-price-a-job",
+          },
+          {
+            label: "Estimate vs invoice: what is the difference",
+            url: "https://tarifo.codeurdivoire.com/guides/estimate-vs-invoice",
+          },
+          {
+            label: "Following up on estimates and unpaid invoices",
+            url: "https://tarifo.codeurdivoire.com/guides/follow-up-on-estimates-and-unpaid-invoices",
+          },
+        ],
+      },
+    },
     ...media("tarifo", 6),
     metrics: [
       { value: "2 min", label: { fr: "Pour un devis", en: "Per estimate" } },
@@ -579,11 +622,11 @@ export const clientWork = {
   body: {
     fr: [
       "L'essentiel de mon travail depuis 2023 ne peut pas être montré ici : ce sont des applications bancaires internes, couvertes par les règles de confidentialité de leurs utilisateurs. Ce que je peux décrire, c'est le contenu technique : des schémas PostgreSQL modélisés à partir des règles métier, des API REST et GraphQL en Node.js et NestJS reliées à des services tiers, des back-offices Angular, React et Remix alignés sur les processus opérationnels, une gestion des profils utilisateurs et des droits d'accès (RBAC) appliquée au niveau de l'API, des tests unitaires et d'intégration, des revues de code, des pipelines CI/CD, des images Docker et des déploiements sur serveurs Linux.",
-      "Cette confidentialité, je la respecte pour mes futurs clients exactement comme pour l'actuel. Je peux en revanche détailler l'architecture, les choix de modélisation et les compromis lors d'un entretien, schéma au tableau, sans exposer une donnée ni une ligne de code client. Et si vous voulez juger mon travail sans NDA, les six applications publiées sur Google Play sont la partie visible de la même pratique : elles sont téléchargeables dès maintenant.",
+      "Cette confidentialité, je la respecte pour mes futurs clients exactement comme pour l'actuel. Je peux en revanche détailler l'architecture, les choix de modélisation et les compromis lors d'un entretien, schéma au tableau, sans exposer une donnée ni une ligne de code client. Et si vous voulez juger mon travail sans NDA, les sept applications publiées sur Google Play sont la partie visible de la même pratique : elles sont téléchargeables dès maintenant.",
     ],
     en: [
       "Most of what I have built since 2023 cannot be shown here: these are internal banking applications, covered by their users' confidentiality rules. What I can describe is the engineering: PostgreSQL schemas modeled from business rules, REST and GraphQL APIs in Node.js and NestJS wired to third-party services, Angular, React and Remix back-offices that follow real operational processes, user-profile and access-rights management (RBAC) enforced at the API layer, unit and integration tests, code reviews, CI/CD pipelines, Docker images and deployments on Linux servers.",
-      "I hold to that confidentiality for future clients exactly as I do for the current one. What I can do is walk through the architecture, the modeling choices and the trade-offs in an interview, on a whiteboard, without exposing a single record or line of client code. And if you want to judge my work without an NDA, the six apps on Google Play are the visible half of the same practice: you can download them right now.",
+      "I hold to that confidentiality for future clients exactly as I do for the current one. What I can do is walk through the architecture, the modeling choices and the trade-offs in an interview, on a whiteboard, without exposing a single record or line of client code. And if you want to judge my work without an NDA, the seven apps on Google Play are the visible half of the same practice: you can download them right now.",
     ],
   } satisfies Localized<string[]>,
   stack: [

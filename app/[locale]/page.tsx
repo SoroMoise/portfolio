@@ -9,6 +9,7 @@ import {
   Approach,
   ContactCta,
   ExperienceTeaser,
+  LatestPosts,
   SelectedWork,
   StackTeaser,
 } from "@/components/sections/home-sections";
@@ -47,6 +48,7 @@ export default async function HomePage({
       <Approach locale={locale} dict={dict} />
       <StackTeaser locale={locale} dict={dict} />
       <ExperienceTeaser locale={locale} dict={dict} />
+      <LatestPosts locale={locale} dict={dict} />
       <ContactCta locale={locale} dict={dict} />
     </>
   );
