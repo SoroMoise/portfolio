@@ -67,7 +67,7 @@ export const en: Dictionary = {
     },
     selectedWork: {
       eyebrow: "Selected work",
-      title: "Seven published apps, one rule",
+      title: "Published apps, one rule",
       lead: "The phone does the work. AI, audio, maths and documents are processed on the device: nothing waits for a connection, no user data goes to a server, and no app asks for an account.",
     },
     approach: {

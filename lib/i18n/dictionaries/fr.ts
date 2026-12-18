@@ -66,7 +66,7 @@ export const fr = {
     },
     selectedWork: {
       eyebrow: "Réalisations sélectionnées",
-      title: "Sept applications publiées, une même règle",
+      title: "Des applications publiées, une même règle",
       lead: "Le téléphone fait le travail. L'IA, l'audio, les calculs et les documents sont traités sur l'appareil : rien n'attend une connexion, aucune donnée ne part sur un serveur, et aucune application ne demande de compte.",
     },
     approach: {
