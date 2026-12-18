@@ -67,6 +67,8 @@ export const profile = {
   },
   portrait: {
     src: "/moise-soro.webp",
+    /** 160 px square crop of `src`, for the author box under each blog post. */
+    avatar: "/moise-soro-avatar.webp",
     available: true,
   },
   availability: {

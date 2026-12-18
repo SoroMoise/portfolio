@@ -7,6 +7,7 @@ export const fr = {
     stack: "Stack",
     work: "Réalisations",
     experience: "Parcours",
+    blog: "Blog",
     contact: "Contact",
     openMenu: "Ouvrir le menu",
     closeMenu: "Fermer le menu",
@@ -55,7 +56,7 @@ export const fr = {
     status: "Ouvert aux échanges : projets web et mobile, à Abidjan comme à distance.",
     roleLine: "Développeur Full Stack Web & Mobile",
     intro:
-      "Depuis 2023, je développe des applications bancaires chez Arolitec : architecture applicative, schéma relationnel PostgreSQL, API REST et GraphQL en Node.js et NestJS, gestion des droits d'accès. En parallèle, je publie sous le nom Codeur d'Ivoire mes propres applications React Native (six à ce jour sur Google Play, une septième en test fermé), publiées pour un public international et conçues pour tout faire sur l'appareil : sans compte, sans serveur, même sans réseau.",
+      "Depuis 2023, je développe des applications bancaires chez Arolitec : architecture applicative, schéma relationnel PostgreSQL, API REST et GraphQL en Node.js et NestJS, gestion des droits d'accès. En parallèle, je publie sous le nom Codeur d'Ivoire mes propres applications React Native (sept à ce jour sur Google Play), publiées pour un public international et conçues pour tout faire sur l'appareil : sans compte, sans serveur, même sans réseau.",
     primaryCta: "Voir les réalisations",
     secondaryCta: "Me contacter",
     stats: {
@@ -65,7 +66,7 @@ export const fr = {
     },
     selectedWork: {
       eyebrow: "Réalisations sélectionnées",
-      title: "Six applications publiées, une même règle",
+      title: "Sept applications publiées, une même règle",
       lead: "Le téléphone fait le travail. L'IA, l'audio, les calculs et les documents sont traités sur l'appareil : rien n'attend une connexion, aucune donnée ne part sur un serveur, et aucune application ne demande de compte.",
     },
     approach: {
@@ -84,6 +85,12 @@ export const fr = {
       title: "Du stage de fin de BTS au CDI, sur des applications bancaires",
       cta: "Voir le parcours complet",
     },
+    blogTeaser: {
+      eyebrow: "Blog",
+      title: "Derniers articles",
+      lead: "Des choix techniques expliqués : ce que je construis, pourquoi, et ce que ça coûte.",
+      cta: "Tous les articles",
+    },
     contactTeaser: {
       title: "Parlons de votre projet",
       lead: "Décrivez le contexte, la contrainte technique et l'échéance. Je vous réponds avec un premier avis concret, pas avec un devis générique.",
@@ -97,7 +104,7 @@ export const fr = {
     lead: "Développeur full stack à Abidjan. Je construis des systèmes qui doivent tenir : sous contrainte de sécurité en semaine, sous contrainte de réseau le reste du temps.",
     paragraphs: [
       "Chez Arolitec, je développe des applications bancaires de bout en bout. Je pose l'architecture applicative (frontend, backend, base de données) et je modélise le schéma relationnel PostgreSQL avant d'écrire la première ligne de code métier. Viennent ensuite les API REST et GraphQL en Node.js et NestJS, reliées aux applications internes et à des services tiers, puis les interfaces métier et back-office en Angular, React et Remix, calées sur les processus opérationnels réels. Dans une banque, la question n'est jamais seulement « est-ce que ça fonctionne » mais « qui a le droit de faire quoi » : je conçois et j'implémente la gestion des profils utilisateurs et des droits d'accès (RBAC) qui encadre chaque écran et chaque endpoint.",
-      "En parallèle, je publie mes propres applications sur Google Play sous le nom Codeur d'Ivoire : BG Remover, Noise Remover, Currency Converter Offline, Deep Focus, Health Log et Simpli Code, et Tarifo, en test fermé. Toutes sont écrites en React Native, Expo et TypeScript, la plupart sont traduites en 20 langues, et toutes suivent la même règle : le téléphone fait le travail. Ce n'est pas une préférence esthétique : une application qui exige une connexion, un compte ou un serveur pour fonctionner est une application qu'on désinstalle, où que l'on soit. J'ai donc traité le hors-ligne comme une contrainte d'ingénierie à résoudre plutôt qu'à contourner : le détourage par IA s'exécute sur l'appareil, le débruitage de la voix passe par un module natif en C++, le convertisseur garde 148 devises en local et se resynchronise quand le réseau revient, et le bloqueur de distractions s'appuie sur des modules Android écrits en Kotlin.",
+      "En parallèle, je publie mes propres applications sur Google Play sous le nom Codeur d'Ivoire : BG Remover, Noise Remover, Currency Converter Offline, Deep Focus, Health Log, Simpli Code et Tarifo. Toutes sont écrites en React Native, Expo et TypeScript, la plupart sont traduites en 20 langues, et toutes suivent la même règle : le téléphone fait le travail. Ce n'est pas une préférence esthétique : une application qui exige une connexion, un compte ou un serveur pour fonctionner est une application qu'on désinstalle, où que l'on soit. J'ai donc traité le hors-ligne comme une contrainte d'ingénierie à résoudre plutôt qu'à contourner : le détourage par IA s'exécute sur l'appareil, le débruitage de la voix passe par un module natif en C++, le convertisseur garde 148 devises en local et se resynchronise quand le réseau revient, les PDF de Tarifo sont générés sur le téléphone, et le bloqueur de distractions s'appuie sur des modules Android écrits en Kotlin.",
       "Je termine un Master Génie Logiciel au Groupe EDHEG-Abidjan, après une Licence 3 dans la même filière et un BTS Développeur d'Applications. Ce que j'y consolide sert le lendemain au travail : modélisation, sécurité applicative, industrialisation. Au quotidien, je travaille en Agile avec les équipes produit et les référents métier : je discute la règle métier avant de la coder, je mène des revues de code et je fais relire le mien, j'écris des tests unitaires et d'intégration, et je documente ce qui sera repris par quelqu'un d'autre.",
     ],
     facts: {
@@ -124,7 +131,7 @@ export const fr = {
   work: {
     eyebrow: "Réalisations",
     title: "Applications publiées et travail client",
-    lead: "Six applications React Native disponibles sur Google Play sous le nom Codeur d'Ivoire, une septième en test fermé, et le travail bancaire quotidien qui reste confidentiel.",
+    lead: "Sept applications React Native disponibles sur Google Play sous le nom Codeur d'Ivoire, et le travail bancaire quotidien qui reste confidentiel.",
     publishedTitle: "Sur Google Play",
     clientTitle: "Travail client chez Arolitec",
     detail: {
@@ -133,6 +140,7 @@ export const fr = {
       outcome: "Le résultat",
       features: "Fonctionnalités",
       webPages: "Sur le site web",
+      relatedPosts: "Sur le blog",
       stack: "Technologies",
       year: "Année",
       platforms: "Plateformes",
@@ -219,6 +227,34 @@ export const fr = {
 
   error: errorStrings.fr,
 
+  blog: {
+    eyebrow: "Blog",
+    title: "Notes de terrain",
+    lead: "Ce que j'apprends en construisant des applications bancaires et des applications mobiles hors ligne : choix techniques, compromis et retours de production.",
+    listLabel: "Articles",
+    empty: "Aucun article pour l'instant. Le premier arrive bientôt.",
+    readMore: "Lire l'article",
+    readingTime: "{minutes} min de lecture",
+    publishedOn: "Publié le",
+    updatedOn: "Mis à jour le",
+    backToBlog: "Retour au blog",
+    tagsLabel: "Sujets",
+    relatedProject: "Le projet dont parle cet article",
+    nextPost: "Article suivant",
+    rss: "Flux RSS",
+    feedTitle: "Blog de Moïse Soro",
+    keyPoints: "L'essentiel",
+    contents: "Dans cet article",
+    faqTitle: "Questions fréquentes",
+    byline: "Par",
+    authorTitle: "L'auteur",
+    authorBio:
+      "Développeur full stack à Abidjan. Je construis des applications bancaires chez Arolitec depuis 2023 et je publie sous le nom Codeur d'Ivoire sept applications Android pensées pour fonctionner sans réseau.",
+    authorCta: "Mon parcours",
+    ctaTitle: "Un sujet à creuser ensemble ?",
+    ctaBody: "Si cet article rejoint un problème que vous avez sur un projet, écrivez-moi : je vous réponds avec un premier avis concret.",
+  },
+
   footer: {
     tagline: "Développeur Full Stack Web & Mobile à Abidjan, Côte d'Ivoire",
     brandNote: "Applications mobiles publiées sous le nom Codeur d'Ivoire.",
@@ -242,7 +278,7 @@ export const fr = {
     home: {
       title: "Moïse Soro · Développeur Full Stack Web & Mobile",
       description:
-        "Développeur full stack à Abidjan : applications bancaires chez Arolitec, schéma PostgreSQL, API NestJS et GraphQL, et six applications mobiles hors ligne.",
+        "Développeur full stack à Abidjan : applications bancaires chez Arolitec, schéma PostgreSQL, API NestJS et GraphQL, et sept applications mobiles hors ligne.",
     },
     about: {
       title: "À propos : développeur à Abidjan",
@@ -257,12 +293,17 @@ export const fr = {
     work: {
       title: "Réalisations : applications publiées et projets",
       description:
-        "Six applications React Native sur Google Play sous Codeur d'Ivoire : détourage IA, débruitage audio, 148 devises, concentration, santé et USSD.",
+        "Sept applications React Native sur Google Play sous Codeur d'Ivoire : détourage IA, débruitage, devises, concentration, santé, USSD et devis.",
     },
     experience: {
       title: "Parcours : Arolitec, Master Génie Logiciel",
       description:
         "Développeur full stack en CDI chez Arolitec depuis 2023, après un stage BTS. Master Génie Logiciel en cours au Groupe EDHEG-Abidjan, 2024-2026.",
+    },
+    blog: {
+      title: "Blog : notes de terrain d'un développeur full stack",
+      description:
+        "Articles sur le développement d'applications bancaires et mobiles hors ligne : React Native, NestJS, PostgreSQL, choix techniques et retours de production.",
     },
     privacy: {
       title: "Confidentialité",

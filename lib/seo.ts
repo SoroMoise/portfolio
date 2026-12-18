@@ -1,14 +1,32 @@
 import type { Metadata } from "next";
-import { locales, localeTags, openGraphLocales, type Locale } from "@/lib/i18n/config";
+import {
+  defaultLocale,
+  locales,
+  localeTags,
+  openGraphLocales,
+  type Locale,
+  type Localized,
+} from "@/lib/i18n/config";
 import { getDictionary } from "@/lib/i18n";
 import { profile, sameAs, SITE_URL } from "@/lib/content/site";
+import { readingMinutes, wordCount, type Post } from "@/lib/content/blog";
+import type { Project } from "@/lib/content/projects";
 
-export function alternates(locale: Locale, path: string): Metadata["alternates"] {
+/** A path shared by every language, or one per language (a blog post's slug). */
+export type PagePath = string | Localized<string>;
+
+export function pathFor(path: PagePath, locale: Locale): string {
+  return typeof path === "string" ? path : path[locale];
+}
+
+export function alternates(locale: Locale, path: PagePath): Metadata["alternates"] {
   return {
-    canonical: `${SITE_URL}/${locale}${path}`,
+    canonical: `${SITE_URL}/${locale}${pathFor(path, locale)}`,
     languages: {
-      ...Object.fromEntries(locales.map((l) => [localeTags[l], `${SITE_URL}/${l}${path}`])),
-      "x-default": `${SITE_URL}/fr${path}`,
+      ...Object.fromEntries(
+        locales.map((l) => [localeTags[l], `${SITE_URL}/${l}${pathFor(path, l)}`]),
+      ),
+      "x-default": `${SITE_URL}/${defaultLocale}${pathFor(path, defaultLocale)}`,
     },
   };
 }
@@ -19,22 +37,39 @@ export function pageMetadata({
   title,
   description,
   image,
+  article,
+  feed,
 }: {
   locale: Locale;
-  path: string;
+  path: PagePath;
   title: string;
   description: string;
   image?: string;
+  /** Turns the Open Graph object into an `article` with its dates and tags. */
+  article?: { publishedTime: string; modifiedTime?: string; tags?: string[] };
+  /** An RSS feed to advertise with `<link rel="alternate">`. */
+  feed?: { url: string; title: string };
 }): Metadata {
-  const url = `${SITE_URL}/${locale}${path}`;
+  const url = `${SITE_URL}/${locale}${pathFor(path, locale)}`;
   const dict = getDictionary(locale);
 
   return {
     title,
     description,
-    alternates: alternates(locale, path),
+    alternates: {
+      ...alternates(locale, path),
+      ...(feed ? { types: { "application/rss+xml": [{ url: feed.url, title: feed.title }] } } : {}),
+    },
     openGraph: {
-      type: "website",
+      ...(article
+        ? {
+            type: "article",
+            publishedTime: article.publishedTime,
+            modifiedTime: article.modifiedTime,
+            authors: [`${SITE_URL}/${locale}/about`],
+            tags: article.tags,
+          }
+        : { type: "website" }),
       url,
       title,
       description,
@@ -138,5 +173,117 @@ export function softwareAppJsonLd({
     inLanguage: localeTags[locale],
     author: { "@id": `${SITE_URL}/#person` },
     offers: { "@type": "Offer", price: "0", priceCurrency: "USD" },
+  };
+}
+
+/**
+ * The author as a full node, not only an `@id`: a crawler or an answer engine
+ * that reads one post in isolation still learns who wrote it and where else
+ * that person is found.
+ */
+function authorNode(locale: Locale) {
+  return {
+    "@type": "Person",
+    "@id": `${SITE_URL}/#person`,
+    name: profile.name,
+    alternateName: profile.shortName,
+    jobTitle: profile.role[locale],
+    url: `${SITE_URL}/${locale}/about`,
+    image: `${SITE_URL}${profile.portrait.src}`,
+    worksFor: { "@type": "Organization", name: profile.company.name, url: profile.company.url },
+    sameAs,
+  };
+}
+
+function postUrl(locale: Locale, post: Post): string {
+  return `${SITE_URL}/${locale}/blog/${post.slug[locale]}`;
+}
+
+export function blogPostingJsonLd({
+  locale,
+  post,
+  project,
+}: {
+  locale: Locale;
+  post: Post;
+  project?: Project;
+}) {
+  const url = postUrl(locale, post);
+  const body = post.body[locale];
+
+  return {
+    "@context": "https://schema.org",
+    "@type": "BlogPosting",
+    "@id": `${url}#post`,
+    headline: post.title[locale],
+    description: post.description[locale],
+    abstract: post.keyPoints[locale].join(" "),
+    url,
+    mainEntityOfPage: { "@type": "WebPage", "@id": url },
+    datePublished: post.published,
+    dateModified: post.updated ?? post.published,
+    inLanguage: localeTags[locale],
+    keywords: post.tags.join(", "),
+    articleSection: getDictionary(locale).nav.blog,
+    wordCount: wordCount(body),
+    timeRequired: `PT${readingMinutes(body)}M`,
+    image: `${SITE_URL}/${locale}/opengraph-image`,
+    author: authorNode(locale),
+    publisher: { "@id": `${SITE_URL}/#person` },
+    isPartOf: { "@type": "Blog", "@id": `${SITE_URL}/${locale}/blog#blog` },
+    ...(project
+      ? {
+          about: {
+            "@type": "SoftwareApplication",
+            name: project.name,
+            applicationCategory: "MobileApplication",
+            operatingSystem: "Android",
+            url: `${SITE_URL}/${locale}/work/${project.slug}`,
+            ...(project.links.googlePlay ? { downloadUrl: project.links.googlePlay } : {}),
+            ...(project.links.website ? { sameAs: project.links.website[locale] } : {}),
+          },
+        }
+      : {}),
+    workTranslation: locales
+      .filter((l) => l !== locale)
+      .map((l) => ({ "@type": "BlogPosting", "@id": `${postUrl(l, post)}#post`, inLanguage: localeTags[l] })),
+  };
+}
+
+export function faqJsonLd(faq: Array<{ question: string; answer: string }>) {
+  return {
+    "@context": "https://schema.org",
+    "@type": "FAQPage",
+    mainEntity: faq.map((item) => ({
+      "@type": "Question",
+      name: item.question,
+      acceptedAnswer: { "@type": "Answer", text: item.answer },
+    })),
+  };
+}
+
+export function blogJsonLd(locale: Locale, posts: Post[]) {
+  const dict = getDictionary(locale);
+  const url = `${SITE_URL}/${locale}/blog`;
+
+  return {
+    "@context": "https://schema.org",
+    "@type": "Blog",
+    "@id": `${url}#blog`,
+    url,
+    name: dict.blog.feedTitle,
+    description: dict.meta.blog.description,
+    inLanguage: localeTags[locale],
+    author: authorNode(locale),
+    publisher: { "@id": `${SITE_URL}/#person` },
+    blogPost: posts.map((post) => ({
+      "@type": "BlogPosting",
+      "@id": `${postUrl(locale, post)}#post`,
+      headline: post.title[locale],
+      description: post.description[locale],
+      url: postUrl(locale, post),
+      datePublished: post.published,
+      dateModified: post.updated ?? post.published,
+    })),
   };
 }
