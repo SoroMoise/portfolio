@@ -147,7 +147,7 @@ and no configuration, and it keeps working when mail delivery is broken.
 | Projects and case studies     | `lib/content/projects.ts`                   |
 | Roles and education           | `lib/content/experience.ts`                 |
 | Technologies and principles   | `lib/content/stack.ts`                      |
-| Blog posts                    | `lib/content/blog.ts` + `lib/content/blog-slugs.ts` |
+| Blog posts                    | `lib/content/blog/posts/<id>/` + `lib/content/blog/slugs.ts` |
 | Any UI string                 | `lib/i18n/dictionaries/{fr,en}.ts`          |
 | Colours, type scale, spacing  | the token blocks at the top of `app/globals.css` |
 
@@ -177,35 +177,73 @@ It is localized (`{ fr, en }`) because each app site serves French under `/fr`.
 show an "In closed testing" badge instead, and the home page and the hero count
 only `live` projects. Flip it to `"live"` and add the store link on release.
 
-**Writing a blog post.** Add the post's slug for each language to
-`publishedSlugs` in `lib/content/blog-slugs.ts` (or `draftSlugs`, for a draft),
-then the post itself to `sources` in `lib/content/blog.ts`: title, description
-(the excerpt and meta description), `keyPoints`, `body`, and optionally `faq`,
-`project`, `updated`, `cover`, `series` and `draft`. Everything else follows
-from that entry: the list, the page, its share card, hreflang between the two
-slugs, the language switcher, the sitemap, both RSS feeds, `/llms.txt`, the
-home page's "Latest posts" and, with `project` set, a "On the blog" card on
-that case study.
+**Writing a blog post.** Each post is a folder in `lib/content/blog/posts/`,
+named after its id:
+
+```
+lib/content/blog/
+  posts/<id>/index.ts   what the post is, whatever the language (PostDetails)
+  posts/<id>/fr.ts      what it says in French (PostContent)
+  posts/<id>/en.ts      what it says in English (PostContent)
+  posts/index.ts        the list of posts, one import per folder
+  slugs.ts              each post's URL slug per language
+  series.ts             the series and their titles
+  types.ts              the blocks and the shape of a post
+  inline.ts             the inline marks, word count and reading time
+  validate.ts           the checks run at build time
+  index.ts              what the rest of the site imports (`@/lib/content/blog`)
+```
+
+To add one:
+
+1. Add its slug for each language to `publishedSlugs` in
+   `lib/content/blog/slugs.ts` (or `draftSlugs`, for a draft).
+2. Create `posts/<id>/index.ts` with its details (`published`, `tags`, and
+   optionally `updated`, `project`, `cover`, `series`, `draft`), and
+   `posts/<id>/fr.ts` and `en.ts` with its text: `title`, `description` (the
+   excerpt and meta description), `keyPoints`, `body` and optionally `faq`.
+3. Import it in `posts/index.ts` and add it to `sources`.
+
+Everything else follows from that: the list, the page, its share card,
+hreflang between the two slugs, the language switcher, the sitemap, both RSS
+feeds, `/llms.txt`, the home page's "Latest posts" and, with `project` set, a
+"On the blog" card on that case study.
 
 The slugs live apart from the posts because the language switcher, a client
-component, needs them: importing `blog.ts` there would ship every article in
+component, needs them: importing the posts there would ship every article in
 the client bundle.
 
 ```ts
-{
-  id: "first-year",
-  published: "2027-01-12",
-  tags: ["React Native", "Google Play"],
-  series: { id: "mobile-apps-year-one", part: 1, total: 7 },
-  cover: {
-    src: "/blog/first-year/cover.jpg", width: 1200, height: 630,
-    alt: { fr: "Sept icônes d'applications…", en: "Seven app icons…" },
+// posts/first-year/index.ts
+import { definePost } from "../../define";
+import en from "./en";
+import fr from "./fr";
+
+export default definePost(
+  {
+    id: "first-year",
+    published: "2027-01-12",
+    tags: ["React Native", "Google Play"],
+    series: { id: "mobile-apps-year-one", part: 1, total: 7 },
+    cover: {
+      src: "/blog/first-year/cover.jpg", width: 1200, height: 630,
+      alt: { fr: "Sept icônes d'applications…", en: "Seven app icons…" },
+    },
   },
-  title: { fr: "…", en: "…" },
-  description: { fr: "…", en: "…" },
-  keyPoints: { fr: ["…"], en: ["…"] },
-  body: { fr: [/* blocks */], en: [/* blocks */] },
-}
+  { fr, en },
+);
+
+// posts/first-year/fr.ts (en.ts has the same shape)
+import type { PostContent } from "../../types";
+
+const content: PostContent = {
+  title: "…",
+  description: "…",
+  keyPoints: ["…"],
+  body: [/* blocks */],
+};
+
+export default content;
 ```
 
 The body is a list of typed blocks, written once per language. Inline text
@@ -244,7 +282,7 @@ How they render:
   carries its light and dark colour as CSS variables and the `.dark` class of
   next-themes picks one. `highlight` lists lines from 1. The "Copy" button is
   the only client component of the body. A new `language` must first be added
-  to `codeLanguages` in `blog.ts`.
+  to `codeLanguages` in `lib/content/blog/types.ts`.
 - **`callout`** shows its kind with an icon and a word, not colour alone.
 - **`table`** scrolls sideways on phones, in a focusable region.
 - **`appCard`** reads the icon, name, tagline, Google Play link and website of
@@ -262,7 +300,7 @@ Post-level options:
   1200 × 630 card at build time in the site's palette, with the title, the
   series part, the date and reading time.
 - **`series`** (`{ id, part, total }`, with `id` a key of `series` in
-  `blog.ts`, whose localized titles live there) adds "Part 2 of 7" above the
+  `lib/content/blog/series.ts`, whose localized titles live there) adds "Part 2 of 7" above the
   title and, after the body, the published parts in order, the next one to
   come, and links to the previous and next parts.
 - **`draft: true`** shows the post under `pnpm dev` only (with a "Draft" badge
@@ -274,8 +312,10 @@ Post-level options:
   it is ready if that matters. `blocks-preview` is a draft that uses every
   block, to check their rendering in both themes; leave it a draft.
 
-When the module loads, `blog.ts` checks what the types cannot and fails the
-build with a list of mistakes: an image that is not in `public/blog/<post-id>/`
+When the module loads, `lib/content/blog/validate.ts` checks what the types
+cannot and fails the build with a list of mistakes: a folder in `posts/` that
+is not listed in `posts/index.ts` or whose `id` is not its name, slugs with no
+post, a FAQ in one language only, an image that is not in `public/blog/<post-id>/`
 or does not exist, an unknown app in `appCard` or `project`, a duplicate or
 reserved `h2` id, a table row with the wrong number of cells, a highlighted
 line past the end of the code, a series part out of range or taken twice, and
