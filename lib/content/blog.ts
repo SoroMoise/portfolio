@@ -1,10 +1,68 @@
+import { existsSync } from "node:fs";
+import { join } from "node:path";
 import type { Locale, Localized } from "@/lib/i18n/config";
-import { postSlugs, type PostId } from "./blog-slugs";
+import { getProject } from "./projects";
+import { draftSlugs, publishedSlugs, type PostId } from "./blog-slugs";
+
+const postSlugs: Record<PostId, Localized<string>> = { ...publishedSlugs, ...draftSlugs };
 
 /**
- * Inline text inside a block understands two marks, nothing more:
- * `code` in backticks and [a label](/fr/work/tarifo) links. A link that starts
- * with `/` stays on the site; any other opens the external page.
+ * An image of a post, stored in `public/blog/<post-id>/`. Images are served as
+ * they are (`images.unoptimized`), so size and compress them before adding
+ * them, and give their real `width` and `height`: they reserve the space the
+ * image takes before it loads. `alt` describes what the image shows, for
+ * someone who cannot see it; it is required, never an empty string.
+ */
+export type PostImage = {
+  src: `/blog/${string}`;
+  alt: string;
+  width: number;
+  height: number;
+};
+
+/** Two, three or four of a kind: what a gallery or a row of key figures holds. */
+type TwoToFour<T> = [T, T] | [T, T, T] | [T, T, T, T];
+
+/**
+ * The languages the code blocks are highlighted in, loaded once at build time.
+ * Add one here (a Shiki language id) before using it in a post.
+ */
+export const codeLanguages = [
+  "ts",
+  "tsx",
+  "js",
+  "jsx",
+  "json",
+  "bash",
+  "kotlin",
+  "java",
+  "swift",
+  "dart",
+  "cpp",
+  "css",
+  "html",
+  "xml",
+  "yaml",
+  "toml",
+  "groovy",
+  "sql",
+  "diff",
+  "markdown",
+  "text",
+] as const;
+
+export type CodeLanguage = (typeof codeLanguages)[number];
+
+export const calloutVariants = ["tip", "warning", "mistake", "lesson"] as const;
+export type CalloutVariant = (typeof calloutVariants)[number];
+
+export type Stat = { value: string; label: string };
+
+/**
+ * Inline text inside a block understands four marks, nothing more: `code` in
+ * backticks, **bold**, *italic* and [a label](/fr/work/tarifo) links. Bold,
+ * italic and link labels can hold other marks. A link that starts with `/`
+ * stays on the site; any other opens the external page.
  */
 export type PostBlock =
   | { type: "p"; text: string }
@@ -12,9 +70,74 @@ export type PostBlock =
   | { type: "h3"; text: string }
   | { type: "list"; ordered?: boolean; items: string[] }
   | { type: "quote"; text: string }
-  | { type: "code"; language: string; code: string };
+  | {
+      type: "code";
+      language: CodeLanguage;
+      code: string;
+      /** Shown in the block's header instead of the language. */
+      filename?: string;
+      /** Line numbers to highlight, counted from 1. */
+      highlight?: number[];
+    }
+  | ({
+      type: "image";
+      caption?: string;
+      /** Wider than the text column, from `lg` up. */
+      wide?: boolean;
+    } & PostImage)
+  | {
+      type: "gallery";
+      /** Side by side from `sm` up, a horizontal strip below: phone screenshots in portrait. */
+      images: TwoToFour<PostImage>;
+      caption?: string;
+      wide?: boolean;
+    }
+  | { type: "callout"; variant: CalloutVariant; title: string; text: string }
+  | { type: "table"; head: string[]; rows: string[][]; caption?: string }
+  | { type: "stats"; items: TwoToFour<Stat> }
+  /** A card for one of the apps in `projects.ts`, by its slug. */
+  | { type: "appCard"; project: string }
+  | {
+      type: "youtube";
+      /** The video id, the `v` of `youtube.com/watch?v=…`. */
+      id: string;
+      title: string;
+      /** Start time in seconds. */
+      start?: number;
+      /** A local thumbnail instead of YouTube's own (`hqdefault.jpg`). */
+      poster?: Omit<PostImage, "alt">;
+    }
+  | { type: "divider" };
 
 export type FaqItem = { question: string; answer: string };
+
+/**
+ * A post's cover: the same file in every language, its description in each.
+ * JPEG or PNG only, because it is also the post's preview on social networks
+ * and LinkedIn does not reliably show a WebP one.
+ */
+export type PostCover = Omit<PostImage, "alt" | "src"> & {
+  src: `/blog/${string}.${"jpg" | "jpeg" | "png"}`;
+  alt: Localized<string>;
+};
+
+/**
+ * Series a post can belong to. The title is what the series navigation shows,
+ * in each language.
+ */
+export const series = {
+  "mobile-apps-year-one": {
+    title: {
+      fr: "Mon expérience après ~10 apps mobiles et 1 an",
+      en: "My experience after ~10 mobile apps and 1 year",
+    },
+  },
+  "blocks-preview": {
+    title: { fr: "Série de démonstration", en: "Demo series" },
+  },
+} satisfies Record<string, { title: Localized<string> }>;
+
+export type SeriesId = keyof typeof series;
 
 type PostSource = {
   /** Key into `postSlugs`, which holds the URL slug for each language. */
@@ -23,8 +146,20 @@ type PostSource = {
   published: string;
   updated?: string;
   tags: string[];
+  /**
+   * Shown by `next dev` only: a draft is left out of the production build,
+   * from its page to the list, the sitemap, the RSS feeds and `/llms.txt`.
+   */
+  draft?: boolean;
   /** Slug of the project in `projects.ts` the post is about, if any. */
   project?: string;
+  /**
+   * Shown at the top of the post and on its row in the list, and used as its
+   * Open Graph image. Best at 1200 × 630, the size social networks crop to.
+   */
+  cover?: PostCover;
+  /** Part `part` of `total` in one of the `series` above. */
+  series?: { id: SeriesId; part: number; total: number };
   title: Localized<string>;
   /** The excerpt on the list, the meta description and the lead of the post. */
   description: Localized<string>;
@@ -365,10 +500,329 @@ const sources: PostSource[] = [
       ],
     },
   },
+  {
+    // A test page for every block, kept as a draft on purpose: `next dev`
+    // shows it, `next build` leaves it out. Never publish it.
+    id: "blocks-preview",
+    draft: true,
+    published: "2026-12-20",
+    tags: ["Blog", "Test"],
+    project: "tarifo",
+    series: { id: "blocks-preview", part: 2, total: 3 },
+    cover: {
+      src: "/blog/blocks-preview/cover.jpg",
+      width: 1200,
+      height: 630,
+      alt: {
+        fr: "Trois écrans de téléphone inclinés sur un fond sombre quadrillé, à côté du texte « 10 apps, 1 an ».",
+        en: "Three tilted phone screens on a dark grid backdrop, next to the words \"10 apps, 1 an\".",
+      },
+    },
+    title: {
+      fr: "Aperçu de tous les blocs du blog, pour vérifier leur rendu",
+      en: "A preview of every blog block, to check how they render",
+    },
+    description: {
+      fr: "Un brouillon de test qui utilise chaque type de bloc, chaque marque de texte, une couverture et une série. Il n'est jamais publié.",
+      en: "A test draft that uses every kind of block, every inline mark, a cover and a series. It is never published.",
+    },
+    keyPoints: {
+      fr: [
+        "Ce brouillon n'apparaît qu'avec next dev : la build de production l'exclut partout.",
+        "Il montre chaque bloc dans les deux thèmes, sur mobile comme sur ordinateur.",
+      ],
+      en: [
+        "This draft only shows up under next dev: the production build leaves it out everywhere.",
+        "It shows every block in both themes, on mobile and on desktop.",
+      ],
+    },
+    body: {
+      fr: [
+        {
+          type: "p",
+          text: "Ce paragraphe utilise toutes les marques : du **gras**, de l'*italique*, du `code`, un [lien interne](/fr/work/tarifo), un [lien externe](https://nextjs.org) et des marques imbriquées : **un passage en gras avec un mot en *italique***, ou *une phrase en italique avec un [lien](/fr/blog)*. Un astérisque isolé, comme dans 5 * 3, reste du texte.",
+        },
+        { type: "h2", id: "texte", text: "Texte, listes et citation" },
+        { type: "h3", text: "Une liste à puces" },
+        {
+          type: "list",
+          items: [
+            "Un élément avec du **gras**.",
+            "Un élément avec un [lien](/fr/work).",
+            "Un élément avec du `code`.",
+          ],
+        },
+        { type: "h3", text: "Une liste numérotée" },
+        {
+          type: "list",
+          ordered: true,
+          items: ["Publier l'application.", "Mesurer les installations.", "Corriger, puis recommencer."],
+        },
+        { type: "quote", text: "Une application qu'on garde est une application qui *répond* partout." },
+        {
+          type: "stats",
+          items: [
+            { value: "801", label: "installations" },
+            { value: "7", label: "applications publiées" },
+            { value: "20", label: "langues" },
+          ],
+        },
+        { type: "h2", id: "images", text: "Images et galerie" },
+        {
+          type: "image",
+          src: "/blog/blocks-preview/installs.webp",
+          alt: "Le nombre 801 en grand, sous le mot « installations », à côté d'un écran de téléphone.",
+          width: 1200,
+          height: 800,
+          caption: "Une image dans la colonne de texte, avec une légende qui accepte le **gras** et les [liens](/fr/work).",
+        },
+        {
+          type: "image",
+          src: "/blog/blocks-preview/workspace.webp",
+          alt: "Cinq écrans de téléphone en éventail sur un fond sombre quadrillé.",
+          width: 1600,
+          height: 800,
+          caption: "Une image large, qui déborde de la colonne sur grand écran.",
+          wide: true,
+        },
+        {
+          type: "gallery",
+          images: [
+            {
+              src: "/blog/blocks-preview/screen-1.webp",
+              alt: "Tarifo, la liste des devis.",
+              width: 720,
+              height: 1280,
+            },
+            {
+              src: "/blog/blocks-preview/screen-2.webp",
+              alt: "Tarifo, l'édition d'un devis.",
+              width: 720,
+              height: 1280,
+            },
+            {
+              src: "/blog/blocks-preview/screen-3.webp",
+              alt: "Tarifo, l'aperçu du PDF.",
+              width: 720,
+              height: 1280,
+            },
+          ],
+          caption: "Trois captures en portrait : côte à côte sur ordinateur, en défilement horizontal sur mobile.",
+        },
+        { type: "h2", id: "code", text: "Code et tableau" },
+        {
+          type: "code",
+          language: "ts",
+          filename: "lib/rates.ts",
+          highlight: [3, 4, 11],
+          code: `// Les taux restent sur le téléphone : le réseau ne fait que les rafraîchir.
+export async function rates(): Promise<Rates> {
+  const cached = await storage.get<Rates>("rates");
+  if (cached && !isStale(cached)) return cached;
+
+  try {
+    const fresh = await fetchRates();
+    await storage.set("rates", fresh);
+    return fresh;
+  } catch {
+    return cached ?? bundledRates;
+  }
+}`,
+        },
+        { type: "code", language: "bash", code: "pnpm add shiki\npnpm build" },
+        {
+          type: "table",
+          caption: "Un tableau avec des marques dans les cellules ; il défile horizontalement sur mobile.",
+          head: ["Application", "Ce qui tourne sur le téléphone", "Langage natif"],
+          rows: [
+            ["[BG Remover](/fr/work/background-eraser)", "Le détourage par IA", "Aucun"],
+            ["[Noise Remover](/fr/work/noise-remover)", "Le débruitage de la voix", "**C++**"],
+            ["[Deep Focus](/fr/work/deep-focus)", "Le blocage des distractions", "*Kotlin*"],
+          ],
+        },
+        { type: "h2", id: "encadres", text: "Encadrés, application et vidéo" },
+        {
+          type: "callout",
+          variant: "tip",
+          title: "Une astuce",
+          text: "Le texte d'un encadré accepte les marques : **gras**, *italique*, `code` et [liens](/fr/blog).",
+        },
+        {
+          type: "callout",
+          variant: "warning",
+          title: "Un avertissement",
+          text: "Ce brouillon ne doit jamais être publié.",
+        },
+        {
+          type: "callout",
+          variant: "mistake",
+          title: "Une erreur à éviter",
+          text: "Publier sans tester l'application hors ligne.",
+        },
+        {
+          type: "callout",
+          variant: "lesson",
+          title: "Une leçon retenue",
+          text: "Le téléphone fait le travail ; le réseau ne fait que rafraîchir.",
+        },
+        { type: "appCard", project: "tarifo" },
+        { type: "divider" },
+        { type: "youtube", id: "aqz-KE-bpKQ", title: "Big Buck Bunny (Blender Foundation)" },
+        {
+          type: "p",
+          text: "Fin de l'aperçu. La FAQ et la navigation de série suivent.",
+        },
+      ],
+      en: [
+        {
+          type: "p",
+          text: "This paragraph uses every mark: **bold**, *italic*, `code`, an [internal link](/en/work/tarifo), an [external link](https://nextjs.org) and nested marks: **a bold passage with an *italic* word**, or *an italic sentence with a [link](/en/blog)*. A lone asterisk, as in 5 * 3, stays text.",
+        },
+        { type: "h2", id: "text", text: "Text, lists and a quote" },
+        { type: "h3", text: "A bulleted list" },
+        {
+          type: "list",
+          items: [
+            "An item with **bold**.",
+            "An item with a [link](/en/work).",
+            "An item with `code`.",
+          ],
+        },
+        { type: "h3", text: "A numbered list" },
+        {
+          type: "list",
+          ordered: true,
+          items: ["Ship the app.", "Measure installs.", "Fix, then start again."],
+        },
+        { type: "quote", text: "An app people keep is an app that *answers* anywhere." },
+        {
+          type: "stats",
+          items: [
+            { value: "801", label: "installs" },
+            { value: "7", label: "published apps" },
+            { value: "20", label: "languages" },
+          ],
+        },
+        { type: "h2", id: "images", text: "Images and a gallery" },
+        {
+          type: "image",
+          src: "/blog/blocks-preview/installs.webp",
+          alt: "The number 801 in large type, under the word \"installations\", next to a phone screen.",
+          width: 1200,
+          height: 800,
+          caption: "An image in the text column, with a caption that takes **bold** and [links](/en/work).",
+        },
+        {
+          type: "image",
+          src: "/blog/blocks-preview/workspace.webp",
+          alt: "Five phone screens fanned out on a dark grid backdrop.",
+          width: 1600,
+          height: 800,
+          caption: "A wide image, reaching past the column on large screens.",
+          wide: true,
+        },
+        {
+          type: "gallery",
+          images: [
+            {
+              src: "/blog/blocks-preview/screen-1.webp",
+              alt: "Tarifo, the list of estimates.",
+              width: 720,
+              height: 1280,
+            },
+            {
+              src: "/blog/blocks-preview/screen-2.webp",
+              alt: "Tarifo, editing an estimate.",
+              width: 720,
+              height: 1280,
+            },
+            {
+              src: "/blog/blocks-preview/screen-3.webp",
+              alt: "Tarifo, the PDF preview.",
+              width: 720,
+              height: 1280,
+            },
+          ],
+          caption: "Three portrait screenshots: side by side on desktop, a horizontal strip on mobile.",
+        },
+        { type: "h2", id: "code", text: "Code and a table" },
+        {
+          type: "code",
+          language: "ts",
+          filename: "lib/rates.ts",
+          highlight: [3, 4, 11],
+          code: `// Rates stay on the phone: the network only refreshes them.
+export async function rates(): Promise<Rates> {
+  const cached = await storage.get<Rates>("rates");
+  if (cached && !isStale(cached)) return cached;
+
+  try {
+    const fresh = await fetchRates();
+    await storage.set("rates", fresh);
+    return fresh;
+  } catch {
+    return cached ?? bundledRates;
+  }
+}`,
+        },
+        { type: "code", language: "bash", code: "pnpm add shiki\npnpm build" },
+        {
+          type: "table",
+          caption: "A table with marks in its cells; it scrolls sideways on mobile.",
+          head: ["App", "What runs on the phone", "Native language"],
+          rows: [
+            ["[BG Remover](/en/work/background-eraser)", "The AI cutout", "None"],
+            ["[Noise Remover](/en/work/noise-remover)", "Voice cleanup", "**C++**"],
+            ["[Deep Focus](/en/work/deep-focus)", "Distraction blocking", "*Kotlin*"],
+          ],
+        },
+        { type: "h2", id: "callouts", text: "Callouts, an app and a video" },
+        {
+          type: "callout",
+          variant: "tip",
+          title: "A tip",
+          text: "A callout's text takes marks: **bold**, *italic*, `code` and [links](/en/blog).",
+        },
+        {
+          type: "callout",
+          variant: "warning",
+          title: "A warning",
+          text: "This draft must never be published.",
+        },
+        {
+          type: "callout",
+          variant: "mistake",
+          title: "A mistake to avoid",
+          text: "Shipping without testing the app offline.",
+        },
+        {
+          type: "callout",
+          variant: "lesson",
+          title: "A lesson learned",
+          text: "The phone does the work; the network only refreshes.",
+        },
+        { type: "appCard", project: "tarifo" },
+        { type: "divider" },
+        { type: "youtube", id: "aqz-KE-bpKQ", title: "Big Buck Bunny (Blender Foundation)" },
+        {
+          type: "p",
+          text: "End of the preview. The FAQ and the series navigation follow.",
+        },
+      ],
+    },
+    faq: {
+      fr: [{ question: "Ce brouillon sera-t-il publié ?", answer: "Non : il sert seulement à vérifier le rendu des blocs." }],
+      en: [{ question: "Will this draft be published?", answer: "No: it only exists to check how the blocks render." }],
+    },
+  },
 ];
+
+/** Drafts exist under `next dev` only; `next build` runs in production and leaves them out. */
+const showDrafts = process.env.NODE_ENV === "development";
 
 /** Newest first; on the same day, the one listed first in `sources` comes first. */
 export const sortedPosts: Post[] = sources
+  .filter((source) => showDrafts || !source.draft)
   .map((source, index) => ({ post: { ...source, slug: postSlugs[source.id] }, index }))
   .sort((a, b) => b.post.published.localeCompare(a.post.published) || a.index - b.index)
   .map(({ post }) => post);
@@ -395,17 +849,57 @@ export function postsAboutProject(projectSlug: string): Post[] {
   return sortedPosts.filter((p) => p.project === projectSlug);
 }
 
+export type SeriesNav = {
+  id: SeriesId;
+  title: Localized<string>;
+  part: number;
+  total: number;
+  /** The parts published so far (drafts too under `next dev`), in order. */
+  parts: Post[];
+  previous?: Post;
+  next?: Post;
+};
+
+/** Where a post sits in its series, from the parts that are published. */
+export function seriesNav(post: Post): SeriesNav | undefined {
+  if (!post.series) return undefined;
+  const { id, part, total } = post.series;
+  const parts = sortedPosts
+    .filter((p) => p.series?.id === id)
+    .sort((a, b) => a.series!.part - b.series!.part);
+
+  return {
+    id,
+    title: series[id].title,
+    part,
+    total,
+    parts,
+    previous: parts.findLast((p) => p.series!.part < part),
+    next: parts.find((p) => p.series!.part > part),
+  };
+}
+
 /** The `h2` of a body, for the table of contents. */
 export function outline(blocks: PostBlock[]): Array<{ id: string; text: string }> {
   return blocks.flatMap((b) => (b.type === "h2" ? [{ id: b.id, text: b.text }] : []));
 }
 
-const MARKS = /`([^`]+)`|\[([^\]]+)\]\(([^)\s]+)\)/g;
+/**
+ * Code first, so nothing inside backticks is read as a mark; then links, bold
+ * (`**`) and italic (`*`). An asterisk only opens or closes a mark against a
+ * word, so `5 * 3` stays text. Bold may hold a whole italic span and italic a
+ * whole bold one (`**bold with *italic***`); there is no escape for a literal
+ * asterisk set against a word.
+ */
+const MARKS =
+  /`([^`]+)`|\[([^\]]+)\]\(([^)\s]+)\)|\*\*(?=\S)((?:[^*]|\*(?=[^\s*])[^*]+?(?<=\S)\*)+?)(?<=\S)\*\*|\*(?=[^\s*])((?:[^*]|\*\*(?=\S)[^*]+?(?<=\S)\*\*)+?)(?<=\S)\*(?!\*)/g;
 
 export type InlinePart =
   | { kind: "text"; value: string }
   | { kind: "code"; value: string }
-  | { kind: "link"; value: string; href: string };
+  | { kind: "strong"; children: InlinePart[] }
+  | { kind: "em"; children: InlinePart[] }
+  | { kind: "link"; href: string; children: InlinePart[] };
 
 export function parseInline(text: string): InlinePart[] {
   const parts: InlinePart[] = [];
@@ -414,8 +908,11 @@ export function parseInline(text: string): InlinePart[] {
   for (const match of text.matchAll(MARKS)) {
     const start = match.index ?? 0;
     if (start > last) parts.push({ kind: "text", value: text.slice(last, start) });
-    if (match[1] !== undefined) parts.push({ kind: "code", value: match[1] });
-    else parts.push({ kind: "link", value: match[2], href: match[3] });
+    const [, code, label, href, strong, em] = match;
+    if (code !== undefined) parts.push({ kind: "code", value: code });
+    else if (label !== undefined) parts.push({ kind: "link", href, children: parseInline(label) });
+    else if (strong !== undefined) parts.push({ kind: "strong", children: parseInline(strong) });
+    else parts.push({ kind: "em", children: parseInline(em) });
     last = start + match[0].length;
   }
 
@@ -423,20 +920,46 @@ export function parseInline(text: string): InlinePart[] {
   return parts;
 }
 
-function plainText(block: PostBlock): string {
+/** Inline text with its marks removed. */
+export function stripInline(text: string): string {
+  const flatten = (parts: InlinePart[]): string =>
+    parts.map((part) => ("value" in part ? part.value : flatten(part.children))).join("");
+  return flatten(parseInline(text));
+}
+
+/** The words a reader reads in a block: captions and labels count, alt text does not. */
+function blockText(block: PostBlock): string[] {
   switch (block.type) {
+    case "p":
+    case "h2":
+    case "h3":
+    case "quote":
+      return [block.text];
     case "list":
-      return block.items.join(" ");
+      return block.items;
     case "code":
-      return block.code;
-    default:
-      return block.text;
+      return [block.code];
+    case "image":
+    case "gallery":
+      return block.caption ? [block.caption] : [];
+    case "callout":
+      return [block.title, block.text];
+    case "table":
+      return [...(block.caption ? [block.caption] : []), ...block.head, ...block.rows.flat()];
+    case "stats":
+      return block.items.flatMap((item) => [item.value, item.label]);
+    case "youtube":
+      return [block.title];
+    case "appCard":
+    case "divider":
+      return [];
   }
 }
 
 export function wordCount(blocks: PostBlock[]): number {
   return blocks
-    .map((block) => parseInline(plainText(block)).map((part) => part.value).join(""))
+    .flatMap(blockText)
+    .map(stripInline)
     .join(" ")
     .split(/\s+/)
     .filter(Boolean).length;
@@ -446,3 +969,102 @@ export function wordCount(blocks: PostBlock[]): number {
 export function readingMinutes(blocks: PostBlock[]): number {
   return Math.max(1, Math.round(wordCount(blocks) / 200));
 }
+
+/** Ids the post page gives its own sections; an `h2` must not take one. */
+const reservedIds = new Set([
+  "main",
+  "post-title",
+  "post-key-points",
+  "post-contents",
+  "post-series",
+  "faq",
+  "post-project",
+  "post-author",
+]);
+
+/**
+ * Checks what the types cannot, when the module loads: during `next build`,
+ * a mistake fails the build with a message rather than shipping a broken
+ * image, a dead app card or a series that skips a part.
+ */
+function validate(posts: PostSource[]): void {
+  const errors: string[] = [];
+  const parts = new Map<string, Map<number, PostId>>();
+
+  for (const post of posts) {
+    const at = (where: string) => `${post.id}${where ? ` (${where})` : ""}`;
+    const checkImage = (src: string, where: string) => {
+      if (!src.startsWith(`/blog/${post.id}/`)) {
+        errors.push(`${at(where)}: ${src} is not in public/blog/${post.id}/`);
+      } else if (!existsSync(join(process.cwd(), "public", src))) {
+        errors.push(`${at(where)}: public${src} does not exist`);
+      }
+    };
+
+    if (!post.draft && post.id in draftSlugs) {
+      errors.push(`${at("")}: published, so its slugs move from draftSlugs to publishedSlugs in blog-slugs.ts`);
+    }
+    if (post.project && !getProject(post.project)) {
+      errors.push(`${at("")}: no project "${post.project}" in projects.ts`);
+    }
+    if (post.cover) checkImage(post.cover.src, "cover");
+
+    if (post.series) {
+      const { id, part, total } = post.series;
+      if (!Number.isInteger(part) || part < 1 || part > total) {
+        errors.push(`${at("series")}: part ${part} is outside 1 to ${total}`);
+      }
+      const seen = parts.get(id) ?? new Map<number, PostId>();
+      if (seen.has(part)) errors.push(`${at("series")}: part ${part} of ${id} is also ${seen.get(part)}`);
+      seen.set(part, post.id);
+      parts.set(id, seen);
+      const other = posts.find((p) => p.series?.id === id && p.series.total !== total);
+      if (other) errors.push(`${at("series")}: total ${total} differs from ${other.id}'s`);
+    }
+
+    for (const [locale, blocks] of Object.entries(post.body)) {
+      const ids = new Set<string>();
+      blocks.forEach((block, index) => {
+        const where = `${locale} block ${index + 1}, ${block.type}`;
+        switch (block.type) {
+          case "h2":
+            if (ids.has(block.id) || reservedIds.has(block.id)) {
+              errors.push(`${at(where)}: the id "${block.id}" is already taken`);
+            }
+            ids.add(block.id);
+            break;
+          case "image":
+            checkImage(block.src, where);
+            break;
+          case "gallery":
+            block.images.forEach((image) => checkImage(image.src, where));
+            break;
+          case "youtube":
+            if (block.poster) checkImage(block.poster.src, where);
+            if (!/^[\w-]{11}$/.test(block.id)) errors.push(`${at(where)}: "${block.id}" is not a video id`);
+            break;
+          case "appCard":
+            if (!getProject(block.project)) errors.push(`${at(where)}: no project "${block.project}"`);
+            break;
+          case "table":
+            block.rows.forEach((row, r) => {
+              if (row.length !== block.head.length) {
+                errors.push(`${at(where)}: row ${r + 1} has ${row.length} cells for ${block.head.length} columns`);
+              }
+            });
+            break;
+          case "code": {
+            const lines = block.code.split("\n").length;
+            const outside = block.highlight?.filter((line) => line < 1 || line > lines) ?? [];
+            if (outside.length) errors.push(`${at(where)}: no line ${outside.join(", ")} in ${lines} lines`);
+            break;
+          }
+        }
+      });
+    }
+  }
+
+  if (errors.length) throw new Error(`Invalid blog content:\n- ${errors.join("\n- ")}`);
+}
+
+validate(sources);

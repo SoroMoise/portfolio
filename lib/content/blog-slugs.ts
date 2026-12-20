@@ -6,7 +6,7 @@ import type { Locale, Localized } from "@/lib/i18n/config";
  * client component, needs it: importing `blog.ts` there would ship every
  * article's text in the client bundle.
  */
-export const postSlugs = {
+export const publishedSlugs = {
   "tarifo-launch": {
     fr: "tarifo-disponible-sur-google-play",
     en: "tarifo-on-google-play",
@@ -17,12 +17,27 @@ export const postSlugs = {
   },
 } satisfies Record<string, Localized<string>>;
 
-export type PostId = keyof typeof postSlugs;
+/**
+ * The slugs of posts marked `draft` in `blog.ts`. The client code only reads
+ * them under `next dev`, so a production bundle never names a post that is
+ * not out yet. On publishing, move the entry up to `publishedSlugs`: the
+ * build fails if a published post is still here.
+ */
+export const draftSlugs = {
+  // A test page for every block. Never publish it.
+  "blocks-preview": {
+    fr: "apercu-des-blocs",
+    en: "blocks-preview",
+  },
+} satisfies Record<string, Localized<string>>;
+
+export type PostId = keyof typeof publishedSlugs | keyof typeof draftSlugs;
 
 /** The same post's slug in another language, if `slug` names a post at all. */
 export function translatePostSlug(slug: string, next: Locale): string | undefined {
-  const entry = Object.values(postSlugs).find((slugs) =>
-    Object.values(slugs).includes(slug),
-  );
+  // Merged in this branch only, so a production bundle drops `draftSlugs` whole.
+  const slugs: Record<string, Localized<string>> =
+    process.env.NODE_ENV === "development" ? { ...publishedSlugs, ...draftSlugs } : publishedSlugs;
+  const entry = Object.values(slugs).find((s) => Object.values(s).includes(slug));
   return entry?.[next];
 }

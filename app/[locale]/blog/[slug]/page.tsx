@@ -11,8 +11,16 @@ import {
   breadcrumbJsonLd,
   faqJsonLd,
   pageMetadata,
+  postSocialImage,
 } from "@/lib/seo";
-import { getPost, nextPost, outline, postPaths, sortedPosts } from "@/lib/content/blog";
+import {
+  getPost,
+  nextPost,
+  outline,
+  postPaths,
+  seriesNav,
+  sortedPosts,
+} from "@/lib/content/blog";
 import { getProject } from "@/lib/content/projects";
 import { profile, socials } from "@/lib/content/site";
 import { JsonLd } from "@/components/ui/json-ld";
@@ -23,6 +31,7 @@ import { socialIcon } from "@/components/ui/icons";
 import { AppIcon } from "@/components/ui/project-media";
 import { PostBody } from "@/components/blog/post-body";
 import { PostMeta, formatPostDate } from "@/components/blog/post-meta";
+import { SeriesNav, partOf } from "@/components/blog/series-nav";
 
 export function generateStaticParams() {
   return locales.flatMap((locale) =>
@@ -43,15 +52,19 @@ export async function generateMetadata({
   const post = getPost(locale, slug);
   if (!post) return {};
 
-  return pageMetadata({
+  const metadata = pageMetadata({
     locale,
     path: postPaths(post),
     title: post.title[locale],
     description: post.description[locale],
-    image: `/${locale}/opengraph-image`,
+    // Set here, it takes over from the opengraph-image files of this segment
+    // and of the locale's: a post with a cover is shared with its cover.
+    image: postSocialImage(locale, post),
     article: { publishedTime: post.published, modifiedTime: post.updated, tags: post.tags },
     feed: { url: `/${locale}/blog/rss.xml`, title: getDictionary(locale).blog.feedTitle },
   });
+
+  return post.draft ? { ...metadata, robots: { index: false, follow: false } } : metadata;
 }
 
 /** Sections a reader can jump to; below three, a table of contents is noise. */
@@ -75,6 +88,7 @@ export default async function PostPage({
   const faq = post.faq?.[locale] ?? [];
   const project = post.project ? getProject(post.project) : undefined;
   const next = nextPost(post);
+  const inSeries = seriesNav(post);
   const profileLinks = socials.filter((s) => s.sameAs && s.primary);
 
   return (
@@ -104,6 +118,14 @@ export default async function PostPage({
 
           <header className="mt-10 flex flex-col gap-6">
             <PostMeta post={post} locale={locale} dict={dict} byline />
+            {inSeries && (
+              <a
+                href="#post-series"
+                className="-mb-2 self-start font-mono text-micro uppercase text-accent underline decoration-accent-line underline-offset-4 transition-colors hover:decoration-accent"
+              >
+                {partOf(inSeries, dict)} · {inSeries.title[locale]}
+              </a>
+            )}
             <h1 id="post-title" className="font-display text-title text-balance text-fg">
               {post.title[locale]}
             </h1>
@@ -116,6 +138,18 @@ export default async function PostPage({
               ))}
             </ul>
           </header>
+
+          {post.cover && (
+            <Image
+              src={post.cover.src}
+              alt={post.cover.alt[locale]}
+              width={post.cover.width}
+              height={post.cover.height}
+              sizes="(min-width: 1280px) 62rem, (min-width: 1024px) 54rem, 100vw"
+              preload
+              className="mt-10 block h-auto w-full max-w-none rounded-lg border border-line lg:-mx-24 lg:w-[calc(100%+12rem)] xl:-mx-40 xl:w-[calc(100%+20rem)]"
+            />
+          )}
 
           <section
             aria-labelledby="post-key-points"
@@ -168,7 +202,7 @@ export default async function PostPage({
           )}
 
           <div className="mt-12 border-t border-line pt-10">
-            <PostBody blocks={body} />
+            <PostBody blocks={body} locale={locale} dict={dict} />
           </div>
 
           {faq.length > 0 && (
@@ -185,6 +219,10 @@ export default async function PostPage({
                 ))}
               </div>
             </section>
+          )}
+
+          {inSeries && (
+            <SeriesNav nav={inSeries} post={post} locale={locale} dict={dict} className="mt-14" />
           )}
 
           {post.updated && (

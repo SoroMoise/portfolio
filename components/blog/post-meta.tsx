@@ -4,6 +4,7 @@ import type { Dictionary } from "@/lib/i18n";
 import { href } from "@/lib/i18n/routes";
 import { readingMinutes, type Post } from "@/lib/content/blog";
 import { profile } from "@/lib/content/site";
+import { Badge } from "@/components/ui/badge";
 import { cn } from "@/lib/utils";
 
 export function formatPostDate(date: string, locale: Locale): string {
@@ -58,6 +59,11 @@ export function PostMeta({
       <time dateTime={post.published}>{formatPostDate(post.published, locale)}</time>
       <Dot />
       <span>{dict.blog.readingTime.replace("{minutes}", String(minutes))}</span>
+      {post.draft && (
+        <Badge tone="accent" className="ml-1">
+          {dict.blog.draft}
+        </Badge>
+      )}
     </p>
   );
 }
