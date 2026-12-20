@@ -128,8 +128,8 @@ export type PostCover = Omit<PostImage, "alt" | "src"> & {
 export const series = {
   "mobile-apps-year-one": {
     title: {
-      fr: "Mon expérience après ~10 apps mobiles et 1 an",
-      en: "My experience after ~10 mobile apps and 1 year",
+      fr: "1 an, 9 applications mobiles : mon retour d'expérience",
+      en: "One year, nine mobile apps: what I learned",
     },
   },
   "blocks-preview": {
@@ -177,6 +177,296 @@ type PostSource = {
 export type Post = PostSource & { slug: Localized<string> };
 
 const sources: PostSource[] = [
+  {
+    id: "year-one-intro",
+    published: "2026-12-20",
+    tags: ["Google Play", "React Native", "Indie dev", "AdMob"],
+    series: { id: "mobile-apps-year-one", part: 1, total: 11 },
+    title: {
+      fr: "1 an, 9 applications et 255 $ gagnés : mon retour d'expérience",
+      en: "One year, nine apps and $255 earned: what I learned",
+    },
+    description: {
+      fr: "Pendant 7 mois, mes applications m'ont rapporté 27 $. Puis tout a bougé. Les vrais chiffres d'une année sur Google Play, et le programme d'une série en 11 parties.",
+      en: "For 7 months, my apps earned me $27. Then things started to move. The real numbers from a year on Google Play, and the plan for an 11-part series.",
+    },
+    keyPoints: {
+      fr: [
+        "En un an, j'ai publié 9 applications Android sous le nom Codeur d'Ivoire : 7 sont disponibles sur Google Play et 2 sont encore en test.",
+        "Elles m'ont rapporté un peu plus de 255 $ au total : 238,96 $ de ventes sur Google Play, commission déduite, et 16,29 € de publicité AdMob.",
+        "D'avril à octobre 2026, mes applications ont rapporté 27 $ ; novembre et les 19 premiers jours de décembre en ont rapporté 212 $.",
+        "Sur les 28 derniers jours, deux applications font presque tout le chiffre : Health Log avec 133 $ et Noise Remover avec 73 $.",
+        "Cet article ouvre une série en 11 parties : publication, statistiques, traduction, publicité, paiements, revenus et sites web.",
+      ],
+      en: [
+        "In one year, I published 9 Android apps under the name Codeur d'Ivoire: 7 are live on Google Play and 2 are still in testing.",
+        "They earned me a little over $255 in total: $238.96 in Google Play sales after Google's fee, and €16.29 in AdMob ads.",
+        "From April to October 2026, my apps earned $27; November and the first 19 days of December brought in $212.",
+        "Over the last 28 days, two apps made almost all of it: Health Log with $133 and Noise Remover with $73.",
+        "This post opens an 11-part series: publishing, analytics, translation, ads, payouts, revenue and websites.",
+      ],
+    },
+    body: {
+      fr: [
+        {
+          type: "p",
+          text: "Il y a un an, je me suis lancé dans le développement d'applications mobiles. Aujourd'hui, j'en ai 9 sur Google Play, publiées sous le nom Codeur d'Ivoire. Pendant 7 mois, elles ne m'ont presque rien rapporté. Plus d'une fois, j'ai eu envie d'arrêter. Et puis, entre novembre et décembre, les choses ont enfin commencé à bouger.",
+        },
+        {
+          type: "stats",
+          items: [
+            { value: "9", label: "applications publiées en un an" },
+            { value: "255 $", label: "gagnés au total" },
+            { value: "27 $", label: "en 7 mois, d'avril à octobre" },
+            { value: "135 $", label: "du 1er au 19 décembre" },
+          ],
+        },
+        {
+          type: "p",
+          text: "Cet article ouvre une série en 11 parties. J'y pose les vrais chiffres, je présente mes applications, et je donne le programme des 10 articles qui suivent.",
+        },
+        { type: "h2", id: "chiffres", text: "Les chiffres, sans arrondir" },
+        {
+          type: "p",
+          text: "Mes revenus viennent de deux sources : les **achats dans les applications** sur Google Play, et la **publicité** affichée avec AdMob. Voici ce que Google Play m'a rapporté, mois par mois, une fois sa commission retirée :",
+        },
+        {
+          type: "table",
+          head: ["Mois (2026)", "Google Play, net"],
+          rows: [
+            ["Avril", "1,68 $"],
+            ["Mai", "0 $"],
+            ["Juin", "0 $"],
+            ["Juillet", "12,05 $"],
+            ["Août", "12,94 $"],
+            ["Septembre", "0 $"],
+            ["Octobre", "0 $"],
+            ["Novembre", "76,82 $"],
+            ["Décembre (du 1er au 19)", "135,47 $"],
+            ["**Total**", "**238,96 $**"],
+          ],
+          caption: "Revenus Google Play par mois, en dollars américains, commission de Google déduite.",
+        },
+        {
+          type: "p",
+          text: "À ces 238,96 $ s'ajoutent 16,29 € de publicité AdMob jusqu'à fin novembre, ce qui fait un peu plus de 255 $ au total. La publicité pèse donc très peu : presque tout vient des achats dans les applications.",
+        },
+        {
+          type: "p",
+          text: "Le tableau dit l'essentiel. Sept mois presque à plat, puis deux mois qui font à eux seuls près de 90 % des ventes. Sur les 28 derniers jours, deux applications font presque tout le chiffre : **Health Log** a rapporté 133 $ et **Noise Remover** 73 $. Et ce n'est pas celle qui a le plus de téléchargements qui rapporte le plus. J'y reviendrai.",
+        },
+        {
+          type: "callout",
+          variant: "warning",
+          title: "Cet argent, je ne l'ai pas encore touché",
+          text: "Google ne m'a encore rien versé. Le compte bancaire lié à mes paiements a été clôturé, et deux virements ont été refusés en décembre. Je raconte tout dans la partie consacrée aux paiements.",
+        },
+        { type: "h2", id: "applications", text: "Mes 9 applications" },
+        {
+          type: "p",
+          text: "Sept sont disponibles pour tous sur Google Play, deux sont encore en test :",
+        },
+        {
+          type: "list",
+          items: [
+            "[Health Log](/fr/work/health-log) : le carnet de mesures de toute la famille (tension, glycémie), gardé sur le téléphone.",
+            "[Noise Remover](/fr/work/noise-remover) : retire le bruit de fond d'un enregistrement de voix, directement sur le téléphone.",
+            "[Tarifo](/fr/work/tarifo) : des devis et des factures pour artisans et indépendants, faits sur place.",
+            "[Deep Focus](/fr/work/deep-focus) : bloque les applications et les sites qui distraient, le temps d'une session.",
+            "[BG Remover](/fr/work/background-eraser) : le détourage photo par IA, sans que la photo quitte le téléphone.",
+            "[Currency Converter Offline](/fr/work/currency-converter-offline) : 148 devises, avec ou sans réseau.",
+            "[Simpli Code](/fr/work/simpli-code) : les codes USSD et Mobile Money, exécutés en un appui.",
+            "Recipe Binder : pour garder ses recettes et planifier ses repas. En test fermé.",
+            "Reading Tracker : pour suivre ses lectures. En test interne.",
+          ],
+        },
+        { type: "h2", id: "pourquoi", text: "Pourquoi je partage tout ça" },
+        {
+          type: "p",
+          text: "255 $ en un an, ce n'est pas une fortune, et je ne suis pas là pour vous vendre une méthode. Mais en publiant ces applications, j'ai appris beaucoup de choses que personne ne m'avait dites, et souvent à mes dépens : les testeurs à trouver avant d'avoir le droit de publier, les statistiques faussées par mes propres tests, une campagne de pub bloquée dans 9 pays sur 17, des paiements qui n'arrivent pas.",
+        },
+        {
+          type: "p",
+          text: "J'écris pour les développeurs qui hésitent à se lancer, et pour ceux qui ont déjà publié et se demandent pourquoi rien ne bouge. Je donne les vrais chiffres, même quand ils ne sont pas flatteurs.",
+        },
+        { type: "h2", id: "programme", text: "Le programme des 10 prochaines parties" },
+        {
+          type: "list",
+          ordered: true,
+          items: [
+            "Trouver 12 testeurs pour avoir le droit de publier",
+            "Pourquoi j'ai choisi de créer des apps pour le monde entier, et pas seulement pour la Côte d'Ivoire ou l'Afrique",
+            "Mes propres téléchargements et mes tests faussaient mes statistiques, et je ne m'en rendais pas compte",
+            "Chaque nouvelle app me prend moins de temps que la précédente. Voici comment",
+            "J'ai traduit la fiche Play Store de mes apps en plus de 80 langues, et pas avec Google Traduction. Je vous montre l'outil que j'utilise",
+            "J'ai payé pour faire la pub d'une de mes apps dans 17 pays. Google m'en a bloqué 9, je vous explique pourquoi",
+            "Google me doit plus de 238 $ et je ne peux pas les toucher",
+            "Ce que rapporte vraiment chacune de mes apps, et ce que j'ai changé pour que les revenus décollent",
+            "Un site web pour chaque app : ce que ça coûte, ce que ça rapporte, et est-ce que ça vaut vraiment le coup ?",
+            "Et maintenant ? Ce que je prévois pour les 3, 6 et 12 prochains mois",
+          ],
+        },
+        {
+          type: "p",
+          text: "Chaque partie a une version courte sur LinkedIn et une version longue ici, avec des captures et les détails techniques.",
+        },
+        {
+          type: "callout",
+          variant: "tip",
+          title: "Pour suivre la série",
+          text: "Abonnez-vous au [flux RSS du blog](/fr/blog/rss.xml) ou suivez-moi sur [LinkedIn](https://www.linkedin.com/in/soro-colotcholoman-mo%C3%AFse-9756b8188). Et si un sujet vous intéresse plus que les autres, dites-le-moi : je le développerai davantage.",
+        },
+        {
+          type: "p",
+          text: "En attendant, toutes mes applications sont sur [ma page Google Play](https://play.google.com/store/apps/dev?id=4666757015702442188).",
+        },
+      ],
+      en: [
+        {
+          type: "p",
+          text: "A year ago, I started building mobile apps. Today, I have 9 on Google Play, published under the name Codeur d'Ivoire. For 7 months, they earned me almost nothing. More than once, I felt like quitting. Then, between November and December, things finally started to move.",
+        },
+        {
+          type: "stats",
+          items: [
+            { value: "9", label: "apps published in a year" },
+            { value: "$255", label: "earned in total" },
+            { value: "$27", label: "in 7 months, April to October" },
+            { value: "$135", label: "from December 1 to 19" },
+          ],
+        },
+        {
+          type: "p",
+          text: "This post opens an 11-part series. It lays out the real numbers, introduces my apps, and gives the plan for the 10 posts that follow.",
+        },
+        { type: "h2", id: "numbers", text: "The numbers, unrounded" },
+        {
+          type: "p",
+          text: "My revenue comes from two sources: **in-app purchases** on Google Play, and **ads** shown through AdMob. Here is what Google Play earned me, month by month, after its fee:",
+        },
+        {
+          type: "table",
+          head: ["Month (2026)", "Google Play, net"],
+          rows: [
+            ["April", "$1.68"],
+            ["May", "$0"],
+            ["June", "$0"],
+            ["July", "$12.05"],
+            ["August", "$12.94"],
+            ["September", "$0"],
+            ["October", "$0"],
+            ["November", "$76.82"],
+            ["December (1 to 19)", "$135.47"],
+            ["**Total**", "**$238.96**"],
+          ],
+          caption: "Google Play revenue by month, in US dollars, after Google's fee.",
+        },
+        {
+          type: "p",
+          text: "On top of that $238.96 come €16.29 of AdMob ads up to the end of November, which makes a little over $255 in total. Ads weigh very little: almost everything comes from in-app purchases.",
+        },
+        {
+          type: "p",
+          text: "The table says it all. Seven nearly flat months, then two months that bring in close to 90% of sales on their own. Over the last 28 days, two apps made almost all of it: **Health Log** earned $133 and **Noise Remover** $73. And the one with the most downloads is not the one that earns the most. More on that later.",
+        },
+        {
+          type: "callout",
+          variant: "warning",
+          title: "I haven't been paid this money yet",
+          text: "Google hasn't paid me anything so far. The bank account tied to my payouts was closed, and two transfers were declined in December. I tell the whole story in the part about payouts.",
+        },
+        { type: "h2", id: "apps", text: "My 9 apps" },
+        {
+          type: "p",
+          text: "Seven are live for everyone on Google Play, two are still in testing:",
+        },
+        {
+          type: "list",
+          items: [
+            "[Health Log](/en/work/health-log): a health log for the whole household (blood pressure, blood sugar), kept on the phone.",
+            "[Noise Remover](/en/work/noise-remover): removes background noise from a voice recording, right on the phone.",
+            "[Tarifo](/en/work/tarifo): estimates and invoices for tradespeople and freelancers, made on site.",
+            "[Deep Focus](/en/work/deep-focus): blocks distracting apps and websites for as long as a session runs.",
+            "[BG Remover](/en/work/background-eraser): AI photo cutouts, without the photo ever leaving the phone.",
+            "[Currency Converter Offline](/en/work/currency-converter-offline): 148 currencies, signal or not.",
+            "[Simpli Code](/en/work/simpli-code): USSD and Mobile Money codes, one tap away.",
+            "Recipe Binder: to save recipes and plan meals. In closed testing.",
+            "Reading Tracker: to keep track of what you read. In internal testing.",
+          ],
+        },
+        { type: "h2", id: "why", text: "Why I'm sharing all this" },
+        {
+          type: "p",
+          text: "$255 in a year is not a fortune, and I'm not here to sell you a method. But publishing these apps taught me a lot that nobody had told me, often the hard way: the testers you need before you're allowed to publish, analytics skewed by my own testing, an ad campaign blocked in 9 countries out of 17, payouts that never arrive.",
+        },
+        {
+          type: "p",
+          text: "I'm writing for developers who are thinking about getting started, and for those who have already published and wonder why nothing is happening. I give the real numbers, even when they don't look good.",
+        },
+        { type: "h2", id: "plan", text: "The plan for the next 10 parts" },
+        {
+          type: "list",
+          ordered: true,
+          items: [
+            "Finding 12 testers just to be allowed to publish",
+            "Why I chose to build apps for the whole world, not just for Côte d'Ivoire or Africa",
+            "My own downloads and testing were skewing my analytics, and I didn't notice",
+            "Each new app takes me less time than the last one. Here's how",
+            "I translated my apps' Play Store listings into more than 80 languages, and not with Google Translate. I'll show you the tool I use",
+            "I paid to advertise one of my apps in 17 countries. Google blocked 9 of them, and I'll explain why",
+            "Google owes me more than $238 and I can't get it",
+            "What each of my apps really earns, and what I changed to make revenue take off",
+            "A website for every app: what it costs, what it brings in, and is it really worth it?",
+            "What's next? My plans for the next 3, 6 and 12 months",
+          ],
+        },
+        {
+          type: "p",
+          text: "Each part has a short version on LinkedIn and a long one here, with screenshots and the technical details.",
+        },
+        {
+          type: "callout",
+          variant: "tip",
+          title: "To follow the series",
+          text: "Subscribe to the [blog's RSS feed](/en/blog/rss.xml) or follow me on [LinkedIn](https://www.linkedin.com/in/soro-colotcholoman-mo%C3%AFse-9756b8188). And if one topic interests you more than the others, tell me: I'll go deeper into it.",
+        },
+        {
+          type: "p",
+          text: "In the meantime, all my apps are on [my Google Play page](https://play.google.com/store/apps/dev?id=4666757015702442188).",
+        },
+      ],
+    },
+    faq: {
+      fr: [
+        {
+          question: "Combien rapporte une application mobile la première année ?",
+          answer: "Cela dépend énormément de l'application. Dans mon cas, 9 applications ont rapporté un peu plus de 255 $ en un an, et près de 90 % des ventes Google Play sont arrivées sur les deux derniers mois.",
+        },
+        {
+          question: "Combien de temps faut-il pour qu'une application commence à rapporter ?",
+          answer: "Pour moi, environ 7 mois : d'avril à octobre 2026, mes applications ont rapporté 27 $ au total, avant que les revenus décollent en novembre.",
+        },
+        {
+          question: "La publicité AdMob rapporte-t-elle beaucoup ?",
+          answer: "Pas avec peu d'utilisateurs : AdMob m'a rapporté 16,29 € jusqu'à fin novembre, contre 238,96 $ d'achats dans les applications sur Google Play.",
+        },
+      ],
+      en: [
+        {
+          question: "How much does a mobile app earn in its first year?",
+          answer: "It depends enormously on the app. In my case, 9 apps earned a little over $255 in a year, and close to 90% of Google Play sales came in the last two months.",
+        },
+        {
+          question: "How long does it take for an app to start earning?",
+          answer: "For me, about 7 months: from April to October 2026, my apps earned $27 in total, before revenue took off in November.",
+        },
+        {
+          question: "Do AdMob ads earn much?",
+          answer: "Not with few users: AdMob earned me €16.29 up to the end of November, against $238.96 of in-app purchases on Google Play.",
+        },
+      ],
+    },
+  },
   {
     id: "tarifo-launch",
     published: "2026-12-18",

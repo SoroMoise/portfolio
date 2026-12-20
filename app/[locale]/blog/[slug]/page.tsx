@@ -145,9 +145,9 @@ export default async function PostPage({
               alt={post.cover.alt[locale]}
               width={post.cover.width}
               height={post.cover.height}
-              sizes="(min-width: 1280px) 62rem, (min-width: 1024px) 54rem, 100vw"
+              sizes="(min-width: 1280px) 72rem, (min-width: 1024px) 60rem, 100vw"
               preload
-              className="mt-10 block h-auto w-full max-w-none rounded-lg border border-line lg:-mx-24 lg:w-[calc(100%+12rem)] xl:-mx-40 xl:w-[calc(100%+20rem)]"
+              className="mt-10 block h-auto w-full max-w-none rounded-lg border border-line lg:-mx-8 lg:w-[calc(100%+4rem)] xl:-mx-16 xl:w-[calc(100%+8rem)]"
             />
           )}
 
