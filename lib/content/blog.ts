@@ -886,13 +886,14 @@ export function outline(blocks: PostBlock[]): Array<{ id: string; text: string }
 
 /**
  * Code first, so nothing inside backticks is read as a mark; then links, bold
- * (`**`) and italic (`*`). An asterisk only opens or closes a mark against a
+ * (`**`) and italic (`*`), which step over whole code spans so a `*` inside
+ * one does not end them. An asterisk only opens or closes a mark against a
  * word, so `5 * 3` stays text. Bold may hold a whole italic span and italic a
  * whole bold one (`**bold with *italic***`); there is no escape for a literal
  * asterisk set against a word.
  */
 const MARKS =
-  /`([^`]+)`|\[([^\]]+)\]\(([^)\s]+)\)|\*\*(?=\S)((?:[^*]|\*(?=[^\s*])[^*]+?(?<=\S)\*)+?)(?<=\S)\*\*|\*(?=[^\s*])((?:[^*]|\*\*(?=\S)[^*]+?(?<=\S)\*\*)+?)(?<=\S)\*(?!\*)/g;
+  /`([^`]+)`|\[([^\]]+)\]\(([^)\s]+)\)|\*\*(?=\S)((?:`[^`]+`|[^*`]|\*(?=[^\s*])(?:`[^`]+`|[^*`])+?(?<=\S)\*)+?)(?<=\S)\*\*|\*(?=[^\s*])((?:`[^`]+`|[^*`]|\*\*(?=\S)(?:`[^`]+`|[^*`])+?(?<=\S)\*\*)+?)(?<=\S)\*(?!\*)/g;
 
 export type InlinePart =
   | { kind: "text"; value: string }
