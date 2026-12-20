@@ -43,6 +43,7 @@ export function validate(posts: PostSource[]): void {
   for (const id of Object.keys({ ...publishedSlugs, ...draftSlugs })) {
     if (!ids.includes(id as PostId)) errors.push(`${id}: has slugs in slugs.ts but no post`);
   }
+
   const parts = new Map<string, Map<number, PostId>>();
 
   for (const post of posts) {
