@@ -63,6 +63,8 @@ by the language switcher and by the redirect itself) then `Accept-Language`
 (q-values respected), and replaces (rather than prefixes) a leading segment
 that looks like an unsupported language tag, so `/de/work` lands on `/fr/work`
 instead of `/fr/de/work`.
+`next dev` does not run the Worker, so `next.config.ts` adds the same redirect
+for `/` alone, under `next dev` only.
 
 **Every route is static.** `generateStaticParams` on the locale segment plus
 `dynamicParams = false` prerenders all 51 routes, including one OG image per
