@@ -40,6 +40,7 @@
   --ds-positive-soft: oklch(0.52 0.13 155 / 0.12);
   --ds-critical: oklch(0.545 0.19 27);
   --ds-critical-soft: oklch(0.545 0.19 27 / 0.1);
+  --ds-info: oklch(0.5 0.15 265);
 
   --ds-shadow-sm: 0 1px 2px oklch(0.2 0.01 285 / 0.06);
   --ds-shadow-md:
@@ -77,6 +78,7 @@
   --ds-positive-soft: oklch(0.78 0.16 155 / 0.14);
   --ds-critical: oklch(0.7 0.17 22);
   --ds-critical-soft: oklch(0.7 0.17 22 / 0.14);
+  --ds-info: oklch(0.78 0.11 265);
 
   --ds-shadow-sm: 0 1px 2px oklch(0 0 0 / 0.4);
   --ds-shadow-md: 0 1px 2px oklch(0 0 0 / 0.4), 0 8px 24px -12px oklch(0 0 0 / 0.6);
@@ -107,6 +109,7 @@
   --color-positive-soft: var(--ds-positive-soft);
   --color-critical: var(--ds-critical);
   --color-critical-soft: var(--ds-critical-soft);
+  --color-info: var(--ds-info);
 
   --shadow-xs: var(--ds-shadow-sm);
   --shadow-soft: var(--ds-shadow-md);
@@ -277,6 +280,51 @@
       opacity: 1 !important;
       transform: none !important;
     }
+  }
+
+  /*
+   * Code blocks highlighted by Shiki at build time (components/blog/code-block.tsx).
+   * Every token carries its light and dark colours as variables; the `.dark`
+   * class that next-themes sets picks one, so the colours follow the theme
+   * toggle without a script. The background is the site's own, not the theme's.
+   */
+  .shiki,
+  .shiki span {
+    color: var(--shiki-light);
+    font-style: var(--shiki-light-font-style);
+    font-weight: var(--shiki-light-font-weight);
+  }
+
+  .dark .shiki,
+  .dark .shiki span {
+    color: var(--shiki-dark);
+    font-style: var(--shiki-dark-font-style);
+    font-weight: var(--shiki-dark-font-weight);
+  }
+
+  /* One grid row per line, as wide as the longest, so a highlight spans the scroll width. */
+  .shiki code {
+    display: grid;
+    width: max-content;
+    min-width: 100%;
+  }
+
+  .shiki .line {
+    padding-inline: 1.25rem;
+  }
+
+  .shiki .line:empty::before {
+    content: "\200b";
+  }
+
+  .shiki .line.highlighted {
+    background-color: color-mix(in oklch, var(--ds-accent) 6%, transparent);
+    box-shadow: inset 3px 0 var(--ds-accent);
+  }
+
+  /* The block clips its corners, so the focus ring of the scrollable code goes inside. */
+  .shiki:focus-visible {
+    outline-offset: -2px;
   }
 
   .scrollbar-fine {

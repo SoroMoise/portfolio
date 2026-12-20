@@ -9,7 +9,7 @@ import {
 } from "@/lib/i18n/config";
 import { getDictionary } from "@/lib/i18n";
 import { profile, sameAs, SITE_URL } from "@/lib/content/site";
-import { readingMinutes, wordCount, type Post } from "@/lib/content/blog";
+import { readingMinutes, series, wordCount, type Post } from "@/lib/content/blog";
 import type { Project } from "@/lib/content/projects";
 
 /** A path shared by every language, or one per language (a blog post's slug). */
@@ -31,6 +31,9 @@ export function alternates(locale: Locale, path: PagePath): Metadata["alternates
   };
 }
 
+/** An Open Graph image other than the 1200 × 630 card a route draws for itself. */
+export type SocialImage = { url: string; width: number; height: number; alt: string };
+
 export function pageMetadata({
   locale,
   path,
@@ -44,7 +47,8 @@ export function pageMetadata({
   path: PagePath;
   title: string;
   description: string;
-  image?: string;
+  /** A path to a generated 1200 × 630 card, or an image with its own size and alt text. */
+  image?: string | SocialImage;
   /** Turns the Open Graph object into an `article` with its dates and tags. */
   article?: { publishedTime: string; modifiedTime?: string; tags?: string[] };
   /** An RSS feed to advertise with `<link rel="alternate">`. */
@@ -52,6 +56,8 @@ export function pageMetadata({
 }): Metadata {
   const url = `${SITE_URL}/${locale}${pathFor(path, locale)}`;
   const dict = getDictionary(locale);
+  const social: SocialImage | undefined =
+    typeof image === "string" ? { url: image, width: 1200, height: 630, alt: title } : image;
 
   return {
     title,
@@ -76,13 +82,13 @@ export function pageMetadata({
       siteName: dict.meta.defaultTitle,
       locale: openGraphLocales[locale],
       alternateLocale: locales.filter((l) => l !== locale).map((l) => openGraphLocales[l]),
-      ...(image ? { images: [{ url: image, width: 1200, height: 630, alt: title }] } : {}),
+      ...(social ? { images: [social] } : {}),
     },
     twitter: {
       card: "summary_large_image",
       title,
       description,
-      ...(image ? { images: [image] } : {}),
+      ...(social ? { images: [{ url: social.url, alt: social.alt }] } : {}),
     },
   };
 }
@@ -199,6 +205,23 @@ function postUrl(locale: Locale, post: Post): string {
   return `${SITE_URL}/${locale}/blog/${post.slug[locale]}`;
 }
 
+/** The card `blog/[slug]/opengraph-image.tsx` draws for a post, title on the site's backdrop. */
+export function postCardPath(locale: Locale, post: Post): string {
+  return `/${locale}/blog/${post.slug[locale]}/opengraph-image`;
+}
+
+/** What a post shows when it is shared: its cover if it has one, its drawn card otherwise. */
+export function postSocialImage(locale: Locale, post: Post): SocialImage {
+  return post.cover
+    ? {
+        url: post.cover.src,
+        width: post.cover.width,
+        height: post.cover.height,
+        alt: post.cover.alt[locale],
+      }
+    : { url: postCardPath(locale, post), width: 1200, height: 630, alt: post.title[locale] };
+}
+
 export function blogPostingJsonLd({
   locale,
   post,
@@ -227,10 +250,35 @@ export function blogPostingJsonLd({
     articleSection: getDictionary(locale).nav.blog,
     wordCount: wordCount(body),
     timeRequired: `PT${readingMinutes(body)}M`,
-    image: `${SITE_URL}/${locale}/opengraph-image`,
+    // The cover first when there is one, then the drawn card: both are 1200 wide.
+    image: [
+      ...(post.cover
+        ? [
+            {
+              "@type": "ImageObject",
+              url: `${SITE_URL}${post.cover.src}`,
+              width: post.cover.width,
+              height: post.cover.height,
+              caption: post.cover.alt[locale],
+            },
+          ]
+        : []),
+      {
+        "@type": "ImageObject",
+        url: `${SITE_URL}${postCardPath(locale, post)}`,
+        width: 1200,
+        height: 630,
+      },
+    ],
     author: authorNode(locale),
     publisher: { "@id": `${SITE_URL}/#person` },
-    isPartOf: { "@type": "Blog", "@id": `${SITE_URL}/${locale}/blog#blog` },
+    isPartOf: [
+      { "@type": "Blog", "@id": `${SITE_URL}/${locale}/blog#blog` },
+      ...(post.series
+        ? [{ "@type": "CreativeWorkSeries", name: series[post.series.id].title[locale] }]
+        : []),
+    ],
+    ...(post.series ? { position: post.series.part } : {}),
     ...(project
       ? {
           about: {

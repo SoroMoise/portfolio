@@ -1,3 +1,4 @@
+import Image from "next/image";
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
 import type { Locale } from "@/lib/i18n/config";
@@ -29,16 +30,33 @@ export function PostCard({
 }) {
   const Heading = headingLevel === 2 ? "h2" : "h3";
   const row = layout === "row";
+  const cover = row ? post.cover : undefined;
 
   return (
     <article
       className={cn(
         "group relative h-full",
         row
-          ? "grid gap-4 py-10 sm:grid-cols-[minmax(0,1fr)_auto] sm:gap-x-12"
+          ? cn(
+              "grid gap-4 py-10 sm:gap-x-12",
+              cover
+                ? "sm:grid-cols-[13rem_minmax(0,1fr)] sm:gap-x-8 lg:grid-cols-[15rem_minmax(0,1fr)_auto] lg:gap-x-12"
+                : "sm:grid-cols-[minmax(0,1fr)_auto]",
+            )
           : "flex flex-col gap-4 rounded-lg border border-line bg-bg p-6 transition-colors hover:border-accent-line sm:p-8",
       )}
     >
+      {cover && (
+        // Decorative here: the title next to it is the link and says what the post is.
+        <Image
+          src={cover.src}
+          alt=""
+          width={cover.width}
+          height={cover.height}
+          sizes="(min-width: 1024px) 15rem, (min-width: 640px) 13rem, 100vw"
+          className="aspect-[1200/630] h-auto w-full rounded-md border border-line object-cover sm:row-span-2 lg:row-span-1"
+        />
+      )}
       <div className="flex flex-1 flex-col gap-4">
         <PostMeta post={post} locale={locale} dict={dict} />
         <Heading
@@ -68,7 +86,7 @@ export function PostCard({
         aria-hidden="true"
         className={cn(
           "flex items-center gap-2 text-sm text-fg-muted transition-colors group-hover:text-accent",
-          row ? "self-end" : "mt-auto pt-2",
+          row ? cn("self-end", cover && "sm:col-start-2 lg:col-start-3") : "mt-auto pt-2",
         )}
       >
         {dict.blog.readMore}

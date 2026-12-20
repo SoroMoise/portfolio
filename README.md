@@ -38,7 +38,7 @@ app/
     layout.tsx                <html lang>, fonts, providers, header, footer
     page.tsx                  home
     about/  stack/  work/  work/[slug]/  experience/  contact/
-    blog/  blog/[slug]/  blog/rss.xml/   list, posts, one RSS feed per locale
+    blog/  blog/[slug]/  blog/rss.xml/   list, posts and their share cards, RSS feeds
     page-not-found/page.tsx   localized 404 the Worker serves for unknown paths
     not-found.tsx  error.tsx  opengraph-image.tsx
 worker/index.ts               Cloudflare Worker: /api/contact, locale redirect, 404s
@@ -51,7 +51,8 @@ components/
   ui/         primitives (layout, button, badge, reveal, artwork, icons)
   layout/     header, footer, theme toggle, locale switcher
   sections/   hero, home sections, project card, contact form
-  blog/       post card, post meta (byline, date, reading time), post body renderer
+  blog/       post card, post meta, post body renderer, Shiki code block,
+              copy button (client), series navigation
 ```
 
 ### Notes on a few decisions
@@ -64,10 +65,10 @@ that looks like an unsupported language tag, so `/de/work` lands on `/fr/work`
 instead of `/fr/de/work`.
 
 **Every route is static.** `generateStaticParams` on the locale segment plus
-`dynamicParams = false` prerenders all 47 routes, including one OG image per
-locale, one detail page per project and per blog post per locale, the two RSS
-feeds and `/llms.txt`. Nothing reads a dynamic API,
-so nothing silently opts out of prerendering.
+`dynamicParams = false` prerenders all 51 routes, including one OG image per
+locale and per blog post per locale, one detail page per project and per blog
+post per locale, the two RSS feeds and `/llms.txt`. Nothing reads a dynamic
+API, so nothing silently opts out of prerendering.
 
 **Content lives in `lib/content/`.** Copy is `Localized<T>` (`{ fr, en }`),
 next to the fact it describes, so adding a project or changing a job title is a
@@ -177,19 +178,108 @@ show an "In closed testing" badge instead, and the home page and the hero count
 only `live` projects. Flip it to `"live"` and add the store link on release.
 
 **Writing a blog post.** Add the post's slug for each language to
-`lib/content/blog-slugs.ts`, then the post itself to `sources` in
-`lib/content/blog.ts`: title, description (the excerpt and meta description),
-`keyPoints`, `body`, and optionally `faq`, `project` and `updated`. The body is
-a list of typed blocks (`p`, `h2` with an anchor `id`, `h3`, `list`, `quote`,
-`code`); inline text understands `` `code` `` and `[label](/fr/...)` links,
-nothing more, so no Markdown parser ships. Everything else follows from that
-entry: the list, the page, hreflang between the two slugs, the language
-switcher, the sitemap, both RSS feeds, `/llms.txt`, the home page's "Latest
-posts" and, with `project` set, a "On the blog" card on that case study.
+`publishedSlugs` in `lib/content/blog-slugs.ts` (or `draftSlugs`, for a draft),
+then the post itself to `sources` in `lib/content/blog.ts`: title, description
+(the excerpt and meta description), `keyPoints`, `body`, and optionally `faq`,
+`project`, `updated`, `cover`, `series` and `draft`. Everything else follows
+from that entry: the list, the page, its share card, hreflang between the two
+slugs, the language switcher, the sitemap, both RSS feeds, `/llms.txt`, the
+home page's "Latest posts" and, with `project` set, a "On the blog" card on
+that case study.
 
 The slugs live apart from the posts because the language switcher, a client
 component, needs them: importing `blog.ts` there would ship every article in
 the client bundle.
+
+```ts
+{
+  id: "first-year",
+  published: "2027-01-12",
+  tags: ["React Native", "Google Play"],
+  series: { id: "mobile-apps-year-one", part: 1, total: 7 },
+  cover: {
+    src: "/blog/first-year/cover.jpg", width: 1200, height: 630,
+    alt: { fr: "Sept icônes d'applications…", en: "Seven app icons…" },
+  },
+  title: { fr: "…", en: "…" },
+  description: { fr: "…", en: "…" },
+  keyPoints: { fr: ["…"], en: ["…"] },
+  body: { fr: [/* blocks */], en: [/* blocks */] },
+}
+```
+
+The body is a list of typed blocks, written once per language. Inline text
+(paragraphs, list items, quotes, captions, callouts, table cells, stat labels)
+understands `` `code` ``, `**bold**`, `*italic*` and `[label](/fr/...)` links,
+and bold or italic or a link label can hold the others; nothing more, so no
+Markdown parser ships. An asterisk only opens a mark against a word: `5 * 3`
+stays text.
+
+| Block | Example |
+| --- | --- |
+| `p` | `{ type: "p", text: "Le téléphone fait **le travail**." }` |
+| `h2`, `h3` | `{ type: "h2", id: "pourquoi", text: "Pourquoi" }` (the `id` is the anchor and feeds the table of contents) |
+| `list` | `{ type: "list", ordered: true, items: ["Publier.", "Mesurer."] }` |
+| `quote` | `{ type: "quote", text: "Une app qu'on garde est une app qui *répond*." }` |
+| `image` | `{ type: "image", src: "/blog/first-year/installs.webp", alt: "…", width: 1200, height: 800, caption: "…", wide: true }` |
+| `gallery` | `{ type: "gallery", images: [shot1, shot2, shot3], caption: "…" }` (2 to 4 images, each `{ src, alt, width, height }`) |
+| `code` | `{ type: "code", language: "kotlin", filename: "Blocker.kt", highlight: [3, 4], code: "…" }` |
+| `callout` | `{ type: "callout", variant: "lesson", title: "…", text: "…" }` (`tip`, `warning`, `mistake`, `lesson`) |
+| `table` | `{ type: "table", head: ["App", "Installs"], rows: [["Tarifo", "801"]], caption: "…" }` |
+| `stats` | `{ type: "stats", items: [{ value: "801", label: "installations" }, { value: "7", label: "apps" }] }` (2 to 4) |
+| `appCard` | `{ type: "appCard", project: "tarifo" }` (a slug from `projects.ts`) |
+| `youtube` | `{ type: "youtube", id: "aqz-KE-bpKQ", title: "…", start: 42 }` |
+| `divider` | `{ type: "divider" }` |
+
+How they render:
+
+- **`image`** files go in `public/blog/<post-id>/`, sized and compressed first:
+  images are served as they are, so `width` and `height` must be the file's
+  real size. `alt` is required by the type. The image is lazy-loaded and links
+  to the file itself for the full-size view (no lightbox script). `wide`
+  reaches past the text column from `lg` up.
+- **`gallery`** sets its images side by side from `sm` up and turns into a
+  horizontal, snapping strip on phones: made for portrait screenshots.
+- **`code`** is coloured at build time by Shiki, on the server: each token
+  carries its light and dark colour as CSS variables and the `.dark` class of
+  next-themes picks one. `highlight` lists lines from 1. The "Copy" button is
+  the only client component of the body. A new `language` must first be added
+  to `codeLanguages` in `blog.ts`.
+- **`callout`** shows its kind with an icon and a word, not colour alone.
+- **`table`** scrolls sideways on phones, in a focusable region.
+- **`appCard`** reads the icon, name, tagline, Google Play link and website of
+  the app from `projects.ts`, so it never drifts from the case study.
+- **`youtube`** is a static façade: the thumbnail (YouTube's own, or a local
+  `poster`) and a link to the video. No iframe, no YouTube script.
+
+Post-level options:
+
+- **`cover`** shows at the top of the post and on its row in the list, and is
+  the image the post is shared with (`og:image`, `twitter:image` and the first
+  `image` of `BlogPosting`). Make it 1200 × 630 and a **JPEG or PNG**: the type
+  refuses WebP, because LinkedIn does not reliably show a WebP preview.
+- **Without a cover**, `app/[locale]/blog/[slug]/opengraph-image.tsx` draws a
+  1200 × 630 card at build time in the site's palette, with the title, the
+  series part, the date and reading time.
+- **`series`** (`{ id, part, total }`, with `id` a key of `series` in
+  `blog.ts`, whose localized titles live there) adds "Part 2 of 7" above the
+  title and, after the body, the published parts in order, the next one to
+  come, and links to the previous and next parts.
+- **`draft: true`** shows the post under `pnpm dev` only (with a "Draft" badge
+  and `noindex`). `next build` leaves it out of its page, the list, the
+  sitemap, the RSS feeds, `/llms.txt` and the home page; its slugs stay in
+  `draftSlugs`, which no production bundle includes. To publish, remove
+  `draft` and move the slugs to `publishedSlugs`. Its images in `public/` are
+  still deployed, unlinked: keep a post's images out of the repository until
+  it is ready if that matters. `blocks-preview` is a draft that uses every
+  block, to check their rendering in both themes; leave it a draft.
+
+When the module loads, `blog.ts` checks what the types cannot and fails the
+build with a list of mistakes: an image that is not in `public/blog/<post-id>/`
+or does not exist, an unknown app in `appCard` or `project`, a duplicate or
+reserved `h2` id, a table row with the wrong number of cells, a highlighted
+line past the end of the code, a series part out of range or taken twice, and
+a published post whose slugs are still in `draftSlugs`.
 
 What each post carries for search and answer engines (GEO):
 
@@ -199,8 +289,9 @@ What each post carries for search and answer engines (GEO):
 - A table of contents from the `h2` blocks (from three sections up), a byline
   and an author box linking to the About page with `rel="author"`.
 - `BlogPosting` JSON-LD with the full author, the app the post is `about`, the
-  word count, reading time and the other language's version; `Blog` JSON-LD on
-  the list; `og:type` `article` with its dates and tags.
+  word count, reading time, the other language's version, its images (cover
+  and share card) and its series; `Blog` JSON-LD on the list; `og:type`
+  `article` with its dates and tags, and an `og:image` of its own.
 
 **Adding a language.** Add the code to `lib/i18n/config.ts`, create the
 dictionary next to `fr.ts` and type it as `Dictionary`, then add the language's
@@ -212,11 +303,11 @@ strings to every `Localized<T>` in `lib/content/`. TypeScript will list them.
 
 Verified on the current build:
 
-- `next build`: 47/47 routes prerendered static
+- `next build`: 51/51 routes prerendered static
 - `eslint` and `tsc --noEmit`: clean
 - `axe-core`: zero violations across 10 pages × light and dark
 - Canonical, hreflang (incl. `x-default`, and per-language slugs for blog
-  posts), per-locale OG images, JSON-LD (`Person`, `WebSite`, `BreadcrumbList`,
+  posts), per-locale and per-post OG images, JSON-LD (`Person`, `WebSite`, `BreadcrumbList`,
   `SoftwareApplication`, `Blog`, `BlogPosting`, `FAQPage`), RSS, `/llms.txt`
 - Security headers: `X-Content-Type-Options`, `X-Frame-Options`,
   `Referrer-Policy`, `Permissions-Policy`, `Strict-Transport-Security`
