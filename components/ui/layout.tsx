@@ -2,7 +2,7 @@ import type { ElementType, ReactNode } from "react";
 import { cn } from "@/lib/utils";
 
 const widths = {
-  narrow: "max-w-3xl",
+  narrow: "max-w-4xl",
   prose: "max-w-[68ch]",
   default: "max-w-6xl",
   wide: "max-w-7xl",

@@ -77,7 +77,7 @@ function Inline({ text }: { text: string }) {
 }
 
 /** From `lg` up, a wide block reaches past the text column on both sides. */
-const wideClass = "lg:-mx-24 xl:-mx-40";
+const wideClass = "lg:-mx-8 xl:-mx-16";
 
 function Caption({ text }: { text?: string }) {
   if (!text) return null;
@@ -227,7 +227,7 @@ function YouTubeFacade({
           alt=""
           width={poster.width}
           height={poster.height}
-          sizes="(min-width: 768px) 42rem, 100vw"
+          sizes="(min-width: 768px) 56rem, 100vw"
           loading="lazy"
           className="absolute inset-0 size-full object-cover transition-transform duration-500 ease-out-expo motion-safe:group-hover:scale-[1.02]"
         />
@@ -319,7 +319,7 @@ function Block({
         <figure className={cn("my-2 flex flex-col gap-3", block.wide && wideClass)}>
           <ImageLink
             image={block}
-            sizes={block.wide ? "(min-width: 1280px) 62rem, (min-width: 1024px) 54rem, 100vw" : "(min-width: 768px) 42rem, 100vw"}
+            sizes={block.wide ? "(min-width: 1280px) 72rem, (min-width: 1024px) 60rem, 100vw" : "(min-width: 768px) 56rem, 100vw"}
             openLabel={dict.blog.openImage}
           />
           <Caption text={block.caption} />
