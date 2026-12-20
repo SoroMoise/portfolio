@@ -1,10 +1,10 @@
 import type { Locale, Localized } from "@/lib/i18n/config";
 
 /**
- * Each post's URL slug, per language, keyed by the post's id in `blog.ts`.
- * Kept apart from the posts themselves because the language switcher, a
- * client component, needs it: importing `blog.ts` there would ship every
- * article's text in the client bundle.
+ * Each post's URL slug, per language, keyed by the post's id (its folder in
+ * `posts/`). Kept apart from the posts themselves because the language
+ * switcher, a client component, needs it: importing the posts there would ship
+ * every article's text in the client bundle.
  */
 export const publishedSlugs = {
   "year-one-intro": {
@@ -22,9 +22,9 @@ export const publishedSlugs = {
 } satisfies Record<string, Localized<string>>;
 
 /**
- * The slugs of posts marked `draft` in `blog.ts`. The client code only reads
- * them under `next dev`, so a production bundle never names a post that is
- * not out yet. On publishing, move the entry up to `publishedSlugs`: the
+ * The slugs of posts marked `draft` in their `posts/<id>/index.ts`. The client
+ * code only reads them under `next dev`, so a production bundle never names a
+ * post that is not out yet. On publishing, move the entry up to `publishedSlugs`: the
  * build fails if a published post is still here.
  */
 export const draftSlugs = {

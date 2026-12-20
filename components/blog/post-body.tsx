@@ -140,7 +140,7 @@ const statColumns = { 2: "grid-cols-2", 3: "grid-cols-3", 4: "grid-cols-2 sm:gri
 
 function AppCard({ slug, locale, dict }: { slug: string; locale: Locale; dict: Dictionary }) {
   const project = getProject(slug);
-  // `validate` in blog.ts has already failed the build on an unknown slug.
+  // `validate` in lib/content/blog/validate.ts has already failed the build on an unknown slug.
   if (!project) return null;
   const website = project.links.website?.[locale];
 

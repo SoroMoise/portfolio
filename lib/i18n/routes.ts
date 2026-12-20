@@ -1,6 +1,6 @@
 import type { Locale } from "./config";
 import type { Dictionary } from "./dictionaries/fr";
-import { translatePostSlug } from "@/lib/content/blog-slugs";
+import { translatePostSlug } from "@/lib/content/blog/slugs";
 
 export const routeKeys = [
   "home",
