@@ -7,6 +7,10 @@ import type { Locale, Localized } from "@/lib/i18n/config";
  * article's text in the client bundle.
  */
 export const publishedSlugs = {
+  "year-one-intro": {
+    fr: "1-an-9-applications-255-dollars",
+    en: "one-year-nine-apps-255-dollars",
+  },
   "tarifo-launch": {
     fr: "tarifo-disponible-sur-google-play",
     en: "tarifo-on-google-play",
