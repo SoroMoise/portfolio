@@ -1,4 +1,5 @@
 import type { PostSource } from "../types";
+import twelveTesters from "./twelve-testers";
 import yearOneIntro from "./year-one-intro";
 import tarifoLaunch from "./tarifo-launch";
 import offlineFirst from "./offline-first";
@@ -9,6 +10,7 @@ import blocksPreview from "./blocks-preview";
  * here comes first in the list. A folder that is not listed fails the build.
  */
 export const sources: PostSource[] = [
+  twelveTesters,
   yearOneIntro,
   tarifoLaunch,
   offlineFirst,
