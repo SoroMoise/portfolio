@@ -327,6 +327,11 @@
     outline-offset: -2px;
   }
 
+  /* The page stays still behind an open image (components/blog/image-lightbox.tsx). */
+  html:has(.lightbox[open]) {
+    overflow: hidden;
+  }
+
   .scrollbar-fine {
     scrollbar-width: thin;
     scrollbar-color: var(--ds-border-strong) transparent;

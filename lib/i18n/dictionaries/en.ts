@@ -253,6 +253,7 @@ export const en: Dictionary = {
     draft: "Draft",
     draftNote: "Draft: shown by next dev only, left out of the published site.",
     openImage: "open the full-size image",
+    closeImage: "Close the image",
     tableLabel: "Table",
     copyCode: "Copy",
     copyCodeLabel: "Copy the code",

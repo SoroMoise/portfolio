@@ -275,9 +275,10 @@ How they render:
 
 - **`image`** files go in `public/blog/<post-id>/`, sized and compressed first:
   images are served as they are, so `width` and `height` must be the file's
-  real size. `alt` is required by the type. The image is lazy-loaded and links
-  to the file itself for the full-size view (no lightbox script). `wide`
-  reaches past the text column from `lg` up.
+  real size. `alt` is required by the type. The image is lazy-loaded and
+  opens at full size over the article, in a native `<dialog>`
+  (`components/blog/image-lightbox.tsx`). `wide` reaches past the text column
+  from `lg` up.
 - **`gallery`** sets its images side by side from `sm` up and turns into a
   horizontal, snapping strip on phones: made for portrait screenshots.
 - **`code`** is coloured at build time by Shiki, on the server: each token

@@ -7,6 +7,10 @@ import type { Locale, Localized } from "@/lib/i18n/config";
  * every article's text in the client bundle.
  */
 export const publishedSlugs = {
+  "payout-rejected": {
+    fr: "virement-google-play-refuse-compte-cloture",
+    en: "google-play-payout-rejected-account-closed",
+  },
   "world-market": {
     fr: "apps-pour-le-monde-entier",
     en: "apps-for-the-whole-world",
