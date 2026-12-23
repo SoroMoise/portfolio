@@ -166,8 +166,8 @@ const content: PostContent = {
       src: "/blog/payout-rejected/virement-effectue.webp",
       width: 1065,
       height: 106,
-      alt: "A line in the French Play Console statement, dated 23 Dec 2026: automatic payment, wire transfer to the bank account, with the number and reference hidden.",
-      caption: "The same transfer, confirmed. I hid the account number and the reference.",
+      alt: "A line in the French Play Console statement: automatic payment, wire transfer to the bank account, with the date, number and reference hidden.",
+      caption: "The same transfer, confirmed. I hid the date, the account number and the reference.",
     },
     {
       type: "p",

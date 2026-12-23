@@ -166,8 +166,8 @@ const content: PostContent = {
       src: "/blog/payout-rejected/virement-effectue.webp",
       width: 1065,
       height: 106,
-      alt: "Ligne du relevé de la Play Console, datée du 23 déc. 2026 : « Paiement automatique : Virement électronique vers le compte bancaire », avec le numéro et la référence masqués.",
-      caption: "Le même virement, validé. J'ai masqué le numéro et la référence.",
+      alt: "Ligne du relevé de la Play Console : « Paiement automatique : Virement électronique vers le compte bancaire », avec la date, le numéro et la référence masqués.",
+      caption: "Le même virement, validé. J'ai masqué la date, le numéro et la référence.",
     },
     {
       type: "p",
