@@ -28,6 +28,7 @@ import { GooglePlayIcon } from "@/components/ui/icons";
 import { AppIcon } from "@/components/ui/project-media";
 import { cn } from "@/lib/utils";
 import { CodeBlock } from "./code-block";
+import { ImageLightbox } from "./image-lightbox";
 
 const linkClass =
   "text-fg underline decoration-accent-line underline-offset-4 transition-colors hover:text-accent hover:decoration-accent";
@@ -89,24 +90,26 @@ function Caption({ text }: { text?: string }) {
 }
 
 /**
- * An image as a plain link to the file itself: the full-size view is the
- * browser's own, with no lightbox script. `next/image` lazy-loads it, and its
- * `width` and `height` reserve the space before it arrives.
+ * An image that opens at full size over the article. `next/image` lazy-loads
+ * it, and its `width` and `height` reserve the space before it arrives.
  */
 function ImageLink({
   image,
   sizes,
   openLabel,
+  closeLabel,
   className,
 }: {
   image: PostImage;
   sizes: string;
   openLabel: string;
+  closeLabel: string;
   className?: string;
 }) {
   return (
-    <a
-      href={image.src}
+    <ImageLightbox
+      image={{ src: image.src, alt: image.alt, width: image.width, height: image.height }}
+      closeLabel={closeLabel}
       className={cn("relative block overflow-hidden rounded-lg border border-line bg-surface", className)}
     >
       <Image
@@ -119,7 +122,7 @@ function ImageLink({
         className="block h-auto w-full"
       />
       <span className="sr-only"> ({openLabel})</span>
-    </a>
+    </ImageLightbox>
   );
 }
 
@@ -321,6 +324,7 @@ function Block({
             image={block}
             sizes={block.wide ? "(min-width: 1280px) 72rem, (min-width: 1024px) 60rem, 100vw" : "(min-width: 768px) 56rem, 100vw"}
             openLabel={dict.blog.openImage}
+            closeLabel={dict.blog.closeImage}
           />
           <Caption text={block.caption} />
         </figure>
@@ -341,6 +345,7 @@ function Block({
                   image={image}
                   sizes={`(min-width: 640px) ${Math.round(100 / block.images.length)}vw, 62vw`}
                   openLabel={dict.blog.openImage}
+                  closeLabel={dict.blog.closeImage}
                 />
               </li>
             ))}

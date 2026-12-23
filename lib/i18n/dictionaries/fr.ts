@@ -256,6 +256,7 @@ export const fr = {
     draft: "Brouillon",
     draftNote: "Brouillon : visible avec next dev seulement, absent du site publié.",
     openImage: "ouvrir l'image en taille réelle",
+    closeImage: "Fermer l'image",
     tableLabel: "Tableau",
     copyCode: "Copier",
     copyCodeLabel: "Copier le code",
