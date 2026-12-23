@@ -7,6 +7,7 @@ const content: PostContent = {
     "Play Console can say your bank account is closed when it is actually open.",
     "In my case, Google Play payouts were rejected because I had not entered an intermediary bank.",
     "To unblock my payouts, I asked my bank for its correspondent bank for US dollars, then added my bank account again with those details.",
+    "Once I had added the account again, my payout was confirmed in under 24 hours. If yours stays pending for more than 3 days, call your bank.",
     "The intermediary bank's SWIFT code goes alongside your own bank's code. It does not replace it.",
     "At BDU-CI, in Côte d'Ivoire, the correspondent bank given to individuals for US dollars is BMCE Bank International, in Madrid.",
   ],
@@ -143,7 +144,7 @@ const content: PostContent = {
       title: "The mistake I almost made",
       text: "I thought the intermediary bank's SWIFT code went in place of my own bank's. You need both, each in its own field.",
     },
-    { type: "h2", id: "result", text: "The transfer went out again" },
+    { type: "h2", id: "result", text: "The transfer went through in under 24 hours" },
     {
       type: "p",
       text: "Then a new line showed up in my transactions: “Paiement automatique en attente”, an automatic payment that is pending. That is what you see once Google has started the transfer and it hasn't gone through yet.",
@@ -158,6 +159,18 @@ const content: PostContent = {
     },
     {
       type: "p",
+      text: "It didn't stay that way for long. Less than 24 hours later, “en attente” was gone: the line now read “Paiement automatique”, and the amount had been taken out of my Google Play balance.",
+    },
+    {
+      type: "image",
+      src: "/blog/payout-rejected/virement-effectue.webp",
+      width: 1065,
+      height: 106,
+      alt: "A line in the French Play Console statement: automatic payment, wire transfer to the bank account, with the date, number and reference hidden.",
+      caption: "The same transfer, confirmed. I hid the date, the account number and the reference.",
+    },
+    {
+      type: "p",
       text: "This time, the money reached my account.",
     },
     {
@@ -166,7 +179,13 @@ const content: PostContent = {
       title: "Google asks for an intermediary bank in the United States",
       text: "The form says so, and so does AdSense's help page. The one my bank gave me is in Spain. I entered it anyway, and the transfer went through. Before you do the same, show that sentence to your bank and ask whether it has a correspondent bank in the United States.",
     },
-    { type: "h2", id: "still-rejected", text: "What if the payout is rejected again?" },
+    { type: "h2", id: "still-rejected", text: "What if the payout is still stuck?" },
+    { type: "h3", text: "It has been pending for more than 3 days" },
+    {
+      type: "p",
+      text: "It normally goes through quickly: in my case, in under 24 hours. If the line still shows the payment as pending after 3 days, contact your bank. Ask them to check whether there is a transaction on their side waiting to be approved or accepted. Give them the date, amount and reference of the payment so they can find it.",
+    },
+    { type: "h3", text: "It is rejected again" },
     {
       type: "p",
       text: "First, reread the account holder name, the account number and both SWIFT codes, one character at a time. If everything is right, note the date, amount and reference of the payment in your transactions, and give them to your bank so it can trace where the transfer stopped.",
@@ -192,6 +211,10 @@ const content: PostContent = {
     {
       question: "Is the money from a rejected Google Play payout lost?",
       answer: "No, not in my case. After each rejection, the amount went back to my Google Play balance, and Google sent the transfer again once my bank details were complete.",
+    },
+    {
+      question: "How long does a Google Play payout stay pending?",
+      answer: "In my case, less than 24 hours, once the intermediary bank was added. If your payout is still pending after 3 days, contact your bank and ask them to check whether there is a transaction on their side waiting to be approved or accepted.",
     },
     {
       question: "Does the same problem happen with AdSense or AdMob?",

@@ -7,6 +7,7 @@ const content: PostContent = {
     "La Play Console peut afficher « Le compte est clôturé » alors que le compte bancaire est bien ouvert.",
     "Dans mon cas, les virements de Google Play étaient refusés parce que je n'avais pas renseigné de banque intermédiaire.",
     "Pour débloquer les paiements, j'ai demandé à ma banque sa banque correspondante pour les dollars, puis j'ai ajouté de nouveau mon compte bancaire avec ces informations.",
+    "Une fois le compte ajouté de nouveau, mon virement a été validé en moins de 24 heures. S'il reste « en attente » plus de 3 jours, appelez votre banque.",
     "Le code SWIFT de la banque intermédiaire s'ajoute à celui de votre banque. Il ne le remplace pas.",
     "À la BDU-CI, en Côte d'Ivoire, la banque correspondante indiquée aux particuliers pour les dollars est BMCE Bank International, à Madrid.",
   ],
@@ -143,7 +144,7 @@ const content: PostContent = {
       title: "L'erreur que j'ai failli faire",
       text: "Je pensais mettre le SWIFT de la banque intermédiaire à la place de celui de ma banque. Il faut les deux, chacun dans son champ.",
     },
-    { type: "h2", id: "resultat", text: "Le virement est reparti" },
+    { type: "h2", id: "resultat", text: "Le virement est passé en moins de 24 heures" },
     {
       type: "p",
       text: "Ensuite, une nouvelle ligne est apparue dans mes transactions : « Paiement automatique en attente ». C'est ce qu'on voit quand Google a lancé le virement et qu'il n'est pas encore passé.",
@@ -158,6 +159,18 @@ const content: PostContent = {
     },
     {
       type: "p",
+      text: "Il n'est pas resté longtemps dans cet état. Moins de 24 heures plus tard, la mention « en attente » avait disparu : la ligne indiquait « Paiement automatique », et le montant était déduit de mon solde Google Play.",
+    },
+    {
+      type: "image",
+      src: "/blog/payout-rejected/virement-effectue.webp",
+      width: 1065,
+      height: 106,
+      alt: "Ligne du relevé de la Play Console : « Paiement automatique : Virement électronique vers le compte bancaire », avec la date, le numéro et la référence masqués.",
+      caption: "Le même virement, validé. J'ai masqué la date, le numéro et la référence.",
+    },
+    {
+      type: "p",
       text: "Cette fois, l'argent est bien arrivé sur mon compte.",
     },
     {
@@ -166,7 +179,13 @@ const content: PostContent = {
       title: "Google demande une banque intermédiaire aux États-Unis",
       text: "C'est écrit dans le formulaire, et l'aide d'AdSense dit la même chose. Celle que ma banque m'a donnée est en Espagne. Je l'ai mise quand même, et le virement est passé. Avant de faire pareil, montrez cette phrase à votre banque et demandez-lui si elle a une banque correspondante aux États-Unis.",
     },
-    { type: "h2", id: "toujours-refuse", text: "Et si le virement est encore refusé ?" },
+    { type: "h2", id: "toujours-refuse", text: "Et si le virement bloque encore ?" },
+    { type: "h3", text: "Il est « en attente » depuis plus de 3 jours" },
+    {
+      type: "p",
+      text: "Normalement, ça passe vite : chez moi, moins de 24 heures. Si la ligne affiche toujours « Paiement automatique en attente » au bout de 3 jours, contactez votre banque. Demandez-lui de vérifier s'il n'y a pas, de son côté, une transaction à valider ou à accepter. Donnez-lui la date, le montant et la référence du paiement pour qu'elle le retrouve.",
+    },
+    { type: "h3", text: "Il est de nouveau refusé" },
     {
       type: "p",
       text: "Relisez d'abord le nom du titulaire, le numéro de compte et les deux codes SWIFT, caractère par caractère. Si tout est juste, relevez la date, le montant et la référence du paiement dans vos transactions, puis donnez-les à votre banque pour qu'elle cherche où le virement s'est arrêté.",
@@ -192,6 +211,10 @@ const content: PostContent = {
     {
       question: "L'argent d'un virement Google Play refusé est-il perdu ?",
       answer: "Non, pas dans mon cas. Après chaque refus, le montant est revenu dans mon solde Google Play, et Google a relancé le virement une fois mes informations bancaires complétées.",
+    },
+    {
+      question: "Combien de temps un paiement Google Play reste-t-il « en attente » ?",
+      answer: "Chez moi, moins de 24 heures, une fois la banque intermédiaire ajoutée. Si votre virement est toujours en attente au bout de 3 jours, contactez votre banque et demandez-lui de vérifier s'il n'y a pas, de son côté, une transaction à valider ou à accepter.",
     },
     {
       question: "Le problème est-il le même avec AdSense ou AdMob ?",
