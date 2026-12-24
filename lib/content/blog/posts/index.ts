@@ -1,4 +1,5 @@
 import type { PostSource } from "../types";
+import skewedStats from "./skewed-stats";
 import payoutRejected from "./payout-rejected";
 import worldMarket from "./world-market";
 import twelveTesters from "./twelve-testers";
@@ -12,6 +13,7 @@ import blocksPreview from "./blocks-preview";
  * here comes first in the list. A folder that is not listed fails the build.
  */
 export const sources: PostSource[] = [
+  skewedStats,
   payoutRejected,
   worldMarket,
   twelveTesters,

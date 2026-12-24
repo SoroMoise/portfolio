@@ -7,6 +7,10 @@ import type { Locale, Localized } from "@/lib/i18n/config";
  * every article's text in the client bundle.
  */
 export const publishedSlugs = {
+  "skewed-stats": {
+    fr: "mes-tests-faussaient-mes-statistiques",
+    en: "my-own-tests-skewed-my-stats",
+  },
   "payout-rejected": {
     fr: "virement-google-play-refuse-compte-cloture",
     en: "google-play-payout-rejected-account-closed",
