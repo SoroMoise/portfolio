@@ -6,7 +6,7 @@ const content: PostContent = {
   keyPoints: [
     "Of the 565 orders recorded in my Play Console from April to December 2026, 486 were my own test purchases: more than 8 out of 10.",
     "My test phones were counted as real users, which inflated downloads, usage and purchases.",
-    "Every time a new version goes up on Google Play, the pre-launch report's robots install the app and use it, adding even more fake data.",
+    "When a new version goes up on Google Play, the pre-launch report's robots install the app and use it, adding even more fake data.",
     "The warning sign was a gap between the purchases in my dashboard and those in RevenueCat, which keeps test purchases apart.",
     "Today I filter out my test accounts and Google's robots, which I recognise by their identifier, before I analyse my numbers.",
   ],
@@ -67,7 +67,7 @@ const content: PostContent = {
     { type: "h2", id: "robots", text: "Culprit two: Google's robots" },
     {
       type: "p",
-      text: "Every time a new version goes up on Google Play, Google automatically runs a **pre-launch report**. It installs the app on devices in its test lab, then a robot crawls it for several minutes: it types text, taps buttons, swipes through screens, then uninstalls the app ([Google Play help](https://support.google.com/googleplay/android-developer/answer/9842757)).",
+      text: "When you upload a new version to Google Play, Google automatically runs a **pre-launch report**, as soon as its test lab has devices available. It installs the app on devices in its test lab, then a robot crawls it for several minutes: it types text, taps buttons, swipes through screens, then uninstalls the app ([Google Play help](https://support.google.com/googleplay/android-developer/answer/9842757)).",
     },
     {
       type: "p",
@@ -105,7 +105,7 @@ if ("true" == testLabSetting) {
     },
     {
       type: "p",
-      text: "Some developers report that this setting is not always there on pre-launch report devices. Filtering on the data side, by identifier, is therefore the safest option: even if a robot goes unnoticed in the app, it doesn't skew the numbers. And if your apps go through your own server, Firebase also publishes the IP ranges of its test devices.",
+      text: "According to reports from developers, this setting may not always be there on pre-launch report devices. Filtering on the data side, by identifier, is therefore the safest option: even if a robot goes unnoticed in the app, it doesn't skew the numbers. And if your apps go through your own server, Firebase also publishes the IP ranges of its test devices.",
     },
     {
       type: "callout",
@@ -125,7 +125,7 @@ if ("true" == testLabSetting) {
     },
     {
       question: "Why do unknown devices use my app right after an update?",
-      answer: "They are often the robots of the Google Play pre-launch report. Each time a new version is uploaded, Google installs the app on test devices and crawls it automatically for several minutes.",
+      answer: "They are often the robots of the Google Play pre-launch report. When a new version is uploaded, Google installs the app on test devices, if it has some available, and crawls it automatically for several minutes.",
     },
     {
       question: "How do I keep Google's robots out of my stats?",

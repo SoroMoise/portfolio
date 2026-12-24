@@ -6,7 +6,7 @@ const content: PostContent = {
   keyPoints: [
     "Sur les 565 commandes enregistrées dans ma Play Console d'avril à décembre 2026, 486 étaient mes propres achats de test : plus de 8 sur 10.",
     "Mes téléphones de test étaient comptés comme de vrais utilisateurs, ce qui gonflait les téléchargements, l'utilisation et les achats.",
-    "À chaque nouvelle version envoyée sur Google Play, les robots du rapport de pré-lancement installent l'app et la manipulent, ce qui ajoute encore de fausses données.",
+    "Quand une nouvelle version est envoyée sur Google Play, les robots du rapport de pré-lancement installent l'app et la manipulent, ce qui ajoute encore de fausses données.",
     "L'alerte est venue d'un écart entre les achats de mon tableau de bord et ceux de RevenueCat, qui met les achats de test à part.",
     "Aujourd'hui, j'exclus mes comptes de test et les robots de Google, que je reconnais à leur identifiant, avant d'analyser mes chiffres.",
   ],
@@ -67,7 +67,7 @@ const content: PostContent = {
     { type: "h2", id: "robots", text: "Deuxième coupable : les robots de Google" },
     {
       type: "p",
-      text: "À chaque nouvelle version envoyée sur Google Play, Google lance automatiquement un **rapport de pré-lancement**. Il installe l'app sur des appareils de son laboratoire de test, puis un robot la parcourt pendant plusieurs minutes : il tape du texte, touche les boutons, fait défiler les écrans, puis désinstalle l'app ([aide Google Play](https://support.google.com/googleplay/android-developer/answer/9842757)).",
+      text: "Quand on envoie une nouvelle version sur Google Play, Google lance automatiquement un **rapport de pré-lancement**, dès que son laboratoire a des appareils disponibles. Il installe l'app sur des appareils de son laboratoire de test, puis un robot la parcourt pendant plusieurs minutes : il tape du texte, touche les boutons, fait défiler les écrans, puis désinstalle l'app ([aide Google Play](https://support.google.com/googleplay/android-developer/answer/9842757)).",
     },
     {
       type: "p",
@@ -105,7 +105,7 @@ if ("true" == testLabSetting) {
     },
     {
       type: "p",
-      text: "Des développeurs signalent que ce réglage n'est pas toujours présent sur les appareils du rapport de pré-lancement. Filtrer côté données, par identifiant, reste donc le plus sûr : même si un robot n'est pas repéré dans l'app, il ne fausse pas les chiffres. Et si vos apps passent par votre propre serveur, Firebase publie aussi les plages d'adresses IP de ses appareils de test.",
+      text: "Selon des retours de développeurs, ce réglage ne serait pas toujours présent sur les appareils du rapport de pré-lancement. Filtrer côté données, par identifiant, reste donc le plus sûr : même si un robot n'est pas repéré dans l'app, il ne fausse pas les chiffres. Et si vos apps passent par votre propre serveur, Firebase publie aussi les plages d'adresses IP de ses appareils de test.",
     },
     {
       type: "callout",
@@ -125,7 +125,7 @@ if ("true" == testLabSetting) {
     },
     {
       question: "Pourquoi des appareils inconnus utilisent-ils mon app juste après une mise à jour ?",
-      answer: "Ce sont souvent les robots du rapport de pré-lancement de Google Play. À chaque nouvelle version envoyée, Google installe l'app sur des appareils de test et la fait parcourir automatiquement pendant plusieurs minutes.",
+      answer: "Ce sont souvent les robots du rapport de pré-lancement de Google Play. Quand une nouvelle version est envoyée, Google installe l'app sur des appareils de test, s'il en a de disponibles, et la fait parcourir automatiquement pendant plusieurs minutes.",
     },
     {
       question: "Comment exclure les robots de Google de ses statistiques ?",
