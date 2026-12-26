@@ -30,6 +30,7 @@ import { TechTag } from "@/components/ui/badge";
 import { socialIcon } from "@/components/ui/icons";
 import { AppIcon } from "@/components/ui/project-media";
 import { PostBody } from "@/components/blog/post-body";
+import { PostFeedback } from "@/components/blog/post-feedback";
 import { PostMeta, formatPostDate } from "@/components/blog/post-meta";
 import { SeriesNav, partOf } from "@/components/blog/series-nav";
 
@@ -232,10 +233,12 @@ export default async function PostPage({
             </p>
           )}
 
+          <PostFeedback post={post} locale={locale} dict={dict} className="mt-14" />
+
           {project && (
             <aside
               aria-labelledby="post-project"
-              className="mt-14 rounded-lg border border-line bg-surface/50 p-6"
+              className="mt-6 rounded-lg border border-line bg-surface/50 p-6"
             >
               <h2 id="post-project" className="font-mono text-micro uppercase text-fg-subtle">
                 {dict.blog.relatedProject}

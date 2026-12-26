@@ -251,6 +251,14 @@ export const fr = {
     authorBio:
       "Développeur full stack à Abidjan. Je construis des applications bancaires chez Arolitec depuis 2023 et je publie sous le nom Codeur d'Ivoire sept applications Android pensées pour fonctionner sans réseau.",
     authorCta: "Mon parcours",
+    feedback: {
+      title: "Votre expérience est différente ? Racontez-moi",
+      body: "Une autre solution, une erreur que j'ai laissée passer, une question : je lis chaque message. Les retours les plus utiles viennent compléter l'article, jamais sans votre accord.",
+      whatsapp: "Répondre sur WhatsApp",
+      email: "Répondre par e-mail",
+      emailSubject: "À propos de votre article : {title}",
+      message: "Bonjour Moïse, j'ai lu votre article :\n{title}\n{url}\n\nMon expérience :\n",
+    },
     ctaTitle: "Un sujet à creuser ensemble ?",
     ctaBody: "Si cet article rejoint un problème que vous avez sur un projet, écrivez-moi : je vous réponds avec un premier avis concret.",
     draft: "Brouillon",

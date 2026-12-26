@@ -52,7 +52,7 @@ components/
   layout/     header, footer, theme toggle, locale switcher
   sections/   hero, home sections, project card, contact form
   blog/       post card, post meta, post body renderer, Shiki code block,
-              copy button (client), series navigation
+              copy button (client), series navigation, reader feedback
 ```
 
 ### Notes on a few decisions
