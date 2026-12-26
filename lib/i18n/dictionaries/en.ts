@@ -248,6 +248,14 @@ export const en: Dictionary = {
     authorBio:
       "Full stack developer in Abidjan. I have been building banking applications at Arolitec since 2023, and I publish seven Android apps designed to work without a network under the name Codeur d'Ivoire.",
     authorCta: "My background",
+    feedback: {
+      title: "Did it go differently for you? Tell me about it",
+      body: "Another fix, a mistake I missed, a question: I read every message. The most useful replies are added to the post, never without your permission.",
+      whatsapp: "Reply on WhatsApp",
+      email: "Reply by email",
+      emailSubject: "About your post: {title}",
+      message: "Hello Moïse, I read your post:\n{title}\n{url}\n\nMy experience:\n",
+    },
     ctaTitle: "A topic worth digging into together?",
     ctaBody: "If this post matches a problem you have on a project, write to me: I will answer with a concrete first take.",
     draft: "Draft",

@@ -201,7 +201,7 @@ function authorNode(locale: Locale) {
   };
 }
 
-function postUrl(locale: Locale, post: Post): string {
+export function postUrl(locale: Locale, post: Post): string {
   return `${SITE_URL}/${locale}/blog/${post.slug[locale]}`;
 }
 
