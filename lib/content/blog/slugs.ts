@@ -7,6 +7,10 @@ import type { Locale, Localized } from "@/lib/i18n/config";
  * every article's text in the client bundle.
  */
 export const publishedSlugs = {
+  "rn-starter-boilerplate": {
+    fr: "boilerplate-react-native-chaque-app-plus-vite",
+    en: "react-native-boilerplate-each-app-faster",
+  },
   "skewed-stats": {
     fr: "mes-tests-faussaient-mes-statistiques",
     en: "my-own-tests-skewed-my-stats",
