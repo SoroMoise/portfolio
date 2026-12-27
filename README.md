@@ -373,6 +373,11 @@ language (the `NEXT_LOCALE` cookie the language switcher sets, then
 (`/<locale>/page-not-found`, noindex) with a 404 status. `public/_headers`
 carries the security headers.
 
+`public/_redirects` holds the short links given in social posts (`/l/<name>`,
+302 to the article). Static assets apply them before the Worker runs, so they
+never get a locale prefix, and each link's clicks can be counted on its own
+path in the zone's HTTP traffic analytics.
+
 Workers Builds settings: root directory `/`, build command `pnpm build`
 (Workers Builds installs the dependencies itself, with the pnpm that
 `packageManager` pins: its default pnpm 9 rejects this workspace file), deploy command
