@@ -9,12 +9,12 @@ export default definePost(
     tags: ["React Native", "Boilerplate", "Indie dev"],
     series: { id: "mobile-apps-year-one", part: 5, total: 11 },
     cover: {
-      src: "/blog/rn-starter-boilerplate/cover.png",
+      src: "/blog/rn-starter-boilerplate/cover.jpg",
       width: 1200,
       height: 630,
       alt: {
-        fr: "461 commits, à côté d'un graphique en barres des commits de mon boilerplate React Native, mois par mois, de juin à décembre 2026.",
-        en: "461 commits, next to a bar chart of my React Native boilerplate's commits, month by month, from June to December 2026.",
+        fr: "Le titre « Chaque nouvelle app me prend moins de temps que la précédente. Voici comment. » à côté d'un ordinateur portable qui affiche un boilerplate React Native, d'où partent des flèches vers trois téléphones.",
+        en: "The French title « Chaque nouvelle app me prend moins de temps que la précédente » (each new app takes me less time than the last) next to a laptop showing a React Native boilerplate, with arrows leading to three phones.",
       },
     },
   },
