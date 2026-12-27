@@ -5,7 +5,7 @@ const content: PostContent = {
   description: "How I pulled a React Native boilerplate out of my second app, and why it gets better with every new app thanks to three rules I give my AI agents.",
   keyPoints: [
     "My first two apps started from an empty React Native project, before I used AI to code.",
-    "For the third, I pulled a boilerplate out of my second app, Currency Converter Offline: rn-starter, public on GitHub.",
+    "For the third, I pulled a boilerplate out of my second app, Currency Converter Offline: rn-starter.",
     "Every new app starts from it: onboarding, paywall, subscriptions, ads, analytics, crash reporting, review prompt, 20 languages and a website are already there.",
     "Three rules, written in every project's instructions, send every bug fixed and every useful component back to the boilerplate.",
     "From 26 June to 21 December 2026, the boilerplate got 461 commits and 62 merged pull requests.",
@@ -23,7 +23,7 @@ const content: PostContent = {
     { type: "h2", id: "boilerplate", text: "A boilerplate pulled out of my second app" },
     {
       type: "p",
-      text: "For the third, I realised that starting from scratch every time would cost me far too much time. So on 26 June 2026, I copied Currency Converter Offline and removed everything specific to the converter: currencies, exchange rates, the calculator. What was left became **rn-starter**, my boilerplate, [public on GitHub](https://github.com/SoroMoise/rn-starter).",
+      text: "For the third, I realised that starting from scratch every time would cost me far too much time. So on 26 June 2026, I copied Currency Converter Offline and removed everything specific to the converter: currencies, exchange rates, the calculator. What was left became **rn-starter**, my boilerplate.",
     },
     {
       type: "p",
@@ -95,11 +95,11 @@ useEffect(() => purchaseService.onCustomerInfoUpdate(applyCustomerInfo), [applyC
     },
     {
       type: "p",
-      text: "The bug was spotted in a single app, but the same code lives in every app built from the boilerplate. So the agent opened [an issue on rn-starter](https://github.com/SoroMoise/rn-starter/issues/64), with the cause, the fix, the traps to avoid and the checks to run by hand. The next apps will get it from the start.",
+      text: "The bug was spotted in a single app, but the same code lives in every app built from the boilerplate. So the agent opened an issue on rn-starter, with the cause, the fix, the traps to avoid and the checks to run by hand. The next apps will get it from the start.",
     },
     {
       type: "p",
-      text: "Another example, on the feature side: for Noise Remover, I prepared a \"test\" label that sends a pull request that is still open to Google Play's internal test track, so I can try it on a phone before merging it. [Another issue](https://github.com/SoroMoise/rn-starter/issues/65) brings it to the boilerplate, with all the code it needs.",
+      text: "Another example, on the feature side: for Noise Remover, I prepared a \"test\" label that sends a pull request that is still open to Google Play's internal test track, so I can try it on a phone before merging it. Another issue brings it to the boilerplate, with all the code it needs.",
     },
     { type: "h2", id: "result", text: "What it changes" },
     {
@@ -137,10 +137,6 @@ useEffect(() => purchaseService.onCustomerInfoUpdate(applyCustomerInfo), [applyC
     {
       question: "How do you stop the same bug from coming back in several apps?",
       answer: "By reporting it where the shared code lives. In my projects, a fixed bug that may exist elsewhere becomes an issue on the boilerplate and on the live apps affected, with enough detail to be fixed in a new conversation.",
-    },
-    {
-      question: "Is rn-starter free?",
-      answer: "Yes. The repository is public on GitHub, under the MIT licence.",
     },
   ],
 };
