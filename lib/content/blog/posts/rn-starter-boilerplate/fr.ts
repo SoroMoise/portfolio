@@ -5,7 +5,7 @@ const content: PostContent = {
   description: "Comment j'ai tiré un boilerplate React Native de ma deuxième app, et pourquoi il s'améliore à chaque nouvelle app grâce à trois règles données à mes agents IA.",
   keyPoints: [
     "Mes deux premières apps sont parties d'un projet React Native vide, avant que j'utilise l'IA pour développer.",
-    "Pour la troisième, j'ai tiré un boilerplate de ma deuxième app, Currency Converter Offline : rn-starter, public sur GitHub.",
+    "Pour la troisième, j'ai tiré un boilerplate de ma deuxième app, Currency Converter Offline : rn-starter.",
     "Chaque nouvelle app part de ce modèle : onboarding, paywall, abonnements, pubs, statistiques, suivi des plantages, demande d'avis, 20 langues et site web sont déjà là.",
     "Trois règles, écrites dans les instructions de chaque projet, font remonter vers le boilerplate chaque bug corrigé et chaque composant utile.",
     "Du 26 juin au 21 décembre 2026, le boilerplate a reçu 461 commits et 62 pull requests fusionnées.",
@@ -23,7 +23,7 @@ const content: PostContent = {
     { type: "h2", id: "boilerplate", text: "Un boilerplate tiré de ma deuxième app" },
     {
       type: "p",
-      text: "Pour la troisième, j'ai compris que repartir de zéro à chaque fois allait me coûter beaucoup trop de temps. Le 26 juin 2026, j'ai donc copié Currency Converter Offline et retiré tout ce qui était propre au convertisseur : les devises, les taux de change, la calculatrice. Ce qui restait est devenu **rn-starter**, mon boilerplate, [public sur GitHub](https://github.com/SoroMoise/rn-starter).",
+      text: "Pour la troisième, j'ai compris que repartir de zéro à chaque fois allait me coûter beaucoup trop de temps. Le 26 juin 2026, j'ai donc copié Currency Converter Offline et retiré tout ce qui était propre au convertisseur : les devises, les taux de change, la calculatrice. Ce qui restait est devenu **rn-starter**, mon boilerplate.",
     },
     {
       type: "p",
@@ -95,11 +95,11 @@ useEffect(() => purchaseService.onCustomerInfoUpdate(applyCustomerInfo), [applyC
     },
     {
       type: "p",
-      text: "Le bug a été repéré sur une seule app, mais le même code vit dans toutes celles créées à partir du boilerplate. L'agent a donc ouvert [une issue sur rn-starter](https://github.com/SoroMoise/rn-starter/issues/64), avec la cause, le correctif, les pièges à éviter et les vérifications à faire à la main. Les prochaines apps en profiteront dès le départ.",
+      text: "Le bug a été repéré sur une seule app, mais le même code vit dans toutes celles créées à partir du boilerplate. L'agent a donc ouvert une issue sur rn-starter, avec la cause, le correctif, les pièges à éviter et les vérifications à faire à la main. Les prochaines apps en profiteront dès le départ.",
     },
     {
       type: "p",
-      text: "Autre exemple, côté fonctionnalité : pour Noise Remover, j'ai préparé une étiquette « test » qui envoie une pull request encore ouverte sur la piste de test interne de Google Play, pour l'essayer sur un téléphone avant de la fusionner. [Une autre issue](https://github.com/SoroMoise/rn-starter/issues/65) la reprend pour le boilerplate, avec tout le code nécessaire.",
+      text: "Autre exemple, côté fonctionnalité : pour Noise Remover, j'ai préparé une étiquette « test » qui envoie une pull request encore ouverte sur la piste de test interne de Google Play, pour l'essayer sur un téléphone avant de la fusionner. Une autre issue la reprend pour le boilerplate, avec tout le code nécessaire.",
     },
     { type: "h2", id: "resultat", text: "Ce que ça change" },
     {
@@ -137,10 +137,6 @@ useEffect(() => purchaseService.onCustomerInfoUpdate(applyCustomerInfo), [applyC
     {
       question: "Comment éviter qu'un même bug revienne dans plusieurs apps ?",
       answer: "En le signalant là où vit le code partagé. Dans mes projets, un bug corrigé qui peut exister ailleurs donne une issue sur le boilerplate et sur les apps déjà en ligne concernées, avec assez de détails pour être corrigé dans une nouvelle conversation.",
-    },
-    {
-      question: "rn-starter est-il gratuit ?",
-      answer: "Oui. Le dépôt est public sur GitHub, sous licence MIT.",
     },
   ],
 };
