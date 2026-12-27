@@ -1,4 +1,5 @@
 import type { PostSource } from "../types";
+import orCcr104 from "./or-ccr-104";
 import rnStarterBoilerplate from "./rn-starter-boilerplate";
 import skewedStats from "./skewed-stats";
 import payoutRejected from "./payout-rejected";
@@ -14,6 +15,7 @@ import blocksPreview from "./blocks-preview";
  * here comes first in the list. A folder that is not listed fails the build.
  */
 export const sources: PostSource[] = [
+  orCcr104,
   rnStarterBoilerplate,
   skewedStats,
   payoutRejected,

@@ -7,6 +7,10 @@ import type { Locale, Localized } from "@/lib/i18n/config";
  * every article's text in the client bundle.
  */
 export const publishedSlugs = {
+  "or-ccr-104": {
+    fr: "or-ccr-104-google-carte-prepayee-refusee",
+    en: "or-ccr-104-google-prepaid-card-declined",
+  },
   "rn-starter-boilerplate": {
     fr: "boilerplate-react-native-chaque-app-plus-vite",
     en: "react-native-boilerplate-each-app-faster",
